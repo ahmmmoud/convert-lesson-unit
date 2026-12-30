@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample simulation: above and below sea level</title>
+<style>
+  /* A simulation is its own small page, loaded by the lesson with <iframe src>.
+     It takes the same ?subject= / ?accent= and listens for 'lesson-config'. */
+  :root{--accent:#7b5cf0;--deep:#5b3fd6;--ink:#1d2a44;--muted:#566580;--line:#d5e0ea;--action:#2a6cea;--sea:#2f80c8;--sky:#eaf4fc}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#fff}
+  .wrap{padding:16px;display:grid;gap:14px}
+  svg{width:100%;height:auto;display:block;border-radius:12px}
+  label{display:block;font-weight:600;font-size:14px}
+  input[type=range]{width:100%;height:44px;accent-color:var(--accent)}
+  .read{font-size:16px;margin:0}.read b{color:var(--deep);font-size:20px}
+  /* the app's focus ring: 2px white + 2px blue */
+  input:focus-visible{outline:none;border-radius:12px;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--action)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <svg viewBox="0 0 400 220" role="img" aria-labelledby="simAlt">
+    <title id="simAlt">A diver on a scale from minus 10 to plus 10 metres. Sea level is 0.</title>
+    <rect width="400" height="110" fill="var(--sky)"/>
+    <rect y="110" width="400" height="110" fill="var(--sea)" opacity=".85"/>
+    <line x1="0" x2="400" y1="110" y2="110" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="10" y="104" font-size="12" font-weight="700" fill="#1d2a44">0 m sea level</text>
+    <g id="diver"><circle r="12" fill="var(--accent)" stroke="#fff" stroke-width="3"/><text y="4" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">D</text></g>
+  </svg>
+  <label for="pos">Diver position (metres)</label>
+  <input id="pos" type="range" min="-10" max="10" step="1" value="-3">
+  <p class="read" aria-live="polite">Position: <b id="val">−3 m</b> <span id="where">below sea level</span></p>
+</div>
+<script>
+  var pos = document.getElementById('pos'), diver = document.getElementById('diver');
+  function draw() {
+    var v = +pos.value, y = 110 - v * 10;
+    diver.setAttribute('transform', 'translate(200 ' + y + ')');
+    document.getElementById('val').textContent = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + ' m';
+    document.getElementById('where').textContent = v > 0 ? 'above sea level' : v < 0 ? 'below sea level' : 'at sea level';
+  }
+  var COLORS = { math: ['#7b5cf0', '#5b3fd6'], science: ['#13a07a', '#0c7a5c'], english: ['#e0536b', '#c23752'], ai: ['#2a6cea', '#1f5fd6'], arabic: ['#d98e00', '#8f5d00'] };
+  function apply(cfg) {
+    var c = COLORS[cfg.subject] || null;
+    if (/^#?[0-9a-f]{6}$/i.test(cfg.accent || '')) c = [cfg.accent.charAt(0) === '#' ? cfg.accent : '#' + cfg.accent, null];
+    if (!c) return;
+    document.documentElement.style.setProperty('--accent', c[0]);
+    if (c[1]) document.documentElement.style.setProperty('--deep', c[1]);
+  }
+  var q = new URLSearchParams(location.search); apply({ subject: q.get('subject'), accent: q.get('accent') });
+  window.addEventListener('message', function (e) { if (e.data && e.data.type === 'lesson-config') apply(e.data); });
+  /* Simulation steps (lesson-kit-sim): post the values on every change (user:true only for the
+     student's own changes) and the height; answer 'sim-hello' / 'lesson-config'; accept 'sim-set'. */
+  var lastH = 0;
+  function post(user) { if (parent !== window) parent.postMessage({ type: 'sim-state', pos: +pos.value, user: !!user }, '*'); }
+  function size(force) {
+    var h = Math.ceil(document.querySelector('.wrap').getBoundingClientRect().height);
+    if ((h !== lastH || force) && parent !== window) { lastH = h; parent.postMessage({ type: 'sim-size', h: h }, '*'); }
+  }
+  pos.addEventListener('input', function () { draw(); post(true); });
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (!d || typeof d !== 'object') return;
+    if (d.type === 'sim-set' && d.pos != null) { pos.value = d.pos; draw(); post(false); }
+    if (d.type === 'sim-hello' || d.type === 'lesson-config') { post(false); size(true); }
+  });
+  draw(); post(false);
+  if (window.ResizeObserver) new ResizeObserver(function () { size(false); }).observe(document.querySelector('.wrap'));
+  size(true);
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+# QA checklist
+
+## Automatic
+```
+python -I scripts/check_v2.py "<output folder>"
+```
+It checks:
+- file names and the 00–03 numbering
+- that a Diagnostic exists and is the first activity
+- that every HTML page has the kit blocks filled, `lk-file` meta and a subject
+- no `srcdoc`, `data:` fonts, local CSS/JS links or unsupported image formats
+- no banned words in the HTML
+- path chips that start with Diagnostic and have exactly one current step
+- iframes with a `title`, and images with `alt`
+
+Fix every **ERROR**. Read every **WARN**, and either fix it or explain it in the brief.
+
+## In a browser
+Open each page at **760px** and **375px** wide (Chrome or any modern browser; headless is fine):
+- [ ] No console errors.
+- [ ] No sideways scroll, apart from wide tables inside their own scroll box.
+- [ ] KaTeX renders (no raw `\(` left).
+- [ ] Every question can be answered right and wrong. Hints open, and "Show me how" works where there are steps.
+- [ ] Part pills page through. The last part shows "Mark as done".
+- [ ] Simulations and games load in their iframe, post their state, and the steps tick.
+- [ ] Flashcards flip, "I know it" works, and the all-known state shows.
+- [ ] With `?curriculum=UK` (or each variant), the flagged blocks appear. Without it, nothing mentions them.
+- [ ] With review tags on: the tags show, the Edited tooltips open, and `?sources=off` hides them all.
+
+## Content
+- [ ] Every row of the source inventory in the brief has a destination or a drop reason.
+- [ ] The LO names match the brief everywhere: titles, chips, Lesson Start, metadata.
+- [ ] The Lesson Start path lists Diagnostic first and matches the real files.
+- [ ] Reading texts and data are unchanged. The maths and science are accurate.
+- [ ] No open-ended questions, and no banned words.
+- [ ] The CSVs are unchanged, or every change is listed in the brief.
+
+## Done when
+All checks pass, the brief is complete, and the report lists the files, the merges and drops (with reasons) and any open questions.

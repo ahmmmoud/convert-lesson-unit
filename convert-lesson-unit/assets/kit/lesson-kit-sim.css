@@ -1,0 +1,67 @@
+/* =====================================================================
+   Lesson kit add-on: simulation steps ("Clean unify").
+   Inline after lesson-kit.css: in a style block with id "lesson-kit-sim", or appended
+   to the "lesson-kit" style block by inline_kit.py. Uses the core --lk-* tokens.
+   lesson-kit-sim.js adds .lk-simpart to a part with a simulation and live
+   steps, .lk-simsteps to its "What to do" and .lk-simnotice to its
+   "What to notice".
+   ===================================================================== */
+
+/* one card family: the simulation, the steps and the ideas are the same white card */
+.lk-simpart .lk-sim{background:#fff;border:1px solid var(--lk-line);box-shadow:var(--lk-shadow)}
+.lk-simpart .lk-sim .lk-ico,
+.lk-simpart .lk-steps .lk-ico,
+.lk-simpart .lk-notice .lk-label .lk-ico{background:var(--lk-accent-soft);color:var(--lk-accent-deep)}
+.lk-simpart .lk-sim .lk-changes li{background:var(--lk-canvas)}
+.lk-simpart .lk-sim iframe{transition:height .2s var(--lk-ease)}
+.lk-simpart .lk-steps{border:1px solid var(--lk-line);border-radius:var(--lk-r);padding:20px;background:#fff;box-shadow:var(--lk-shadow)}
+@media (max-width:560px){.lk-simpart .lk-steps{padding:16px}}
+.lk-label .lk-tag.is-ok{background:var(--lk-ok-soft);color:var(--lk-ok)}
+
+/* steps that tick themselves */
+.lk-steps.lk-simsteps ol,.lk-steps.lk-simsteps ul{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.lk-steps.lk-simsteps li.lk-simstep{display:flex;gap:12px;align-items:flex-start;min-height:0;padding:12px 14px;border:1px solid var(--lk-line);border-radius:var(--lk-r-s);background:#fff;transition:background .2s,border-color .2s}
+.lk-steps.lk-simsteps li.lk-simstep::before,.lk-steps.lk-simsteps li.lk-simstep::after{content:none;display:none}
+.lk-steps.lk-simsteps li.lk-simstep.is-done{background:var(--lk-ok-soft);border-color:var(--lk-ok-line)}
+.lk-simstep-body{flex:1;min-width:0}
+.lk-simstep-text{margin:0;padding-top:2px;font-size:16px;line-height:1.5;color:var(--lk-ink)}
+.lk-simstep-status{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--lk-muted)}
+.lk-simstep-status b{color:var(--lk-ok)}
+.lk-tick{order:-1;flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--lk-line-strong);background:#fff;color:var(--lk-muted);font-size:13px;font-weight:700;transition:background .2s,border-color .2s}
+.lk-tick svg{position:absolute;width:16px;height:16px;stroke-width:3;color:#fff;opacity:0}
+.lk-simstep.is-done .lk-tick{background:var(--lk-ok);border-color:var(--lk-ok)}
+.lk-simstep.is-done .lk-tick svg{opacity:1}
+.lk-simstep.is-done .lk-tick-n{opacity:0}
+
+/* a quick-tap question inside a step: no card of its own, the step is the card */
+.lk-simstep .lk-q{border:0;border-radius:0;padding:0;background:transparent;box-shadow:none}
+.lk-simstep .lk-q-head{margin-bottom:8px}
+.lk-simstep .lk-qn{display:none}
+.lk-simstep .lk-q-prompt{padding-top:2px;font-size:16px;font-weight:400}
+.lk-simstep .lk-opts.lk-simtf{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lk-simstep .lk-opts.lk-simtf .lk-opt{min-width:0;flex-wrap:wrap;justify-content:center;font-weight:600}
+.lk-simstep .lk-opts.lk-simtf .lk-mk{white-space:normal}
+.lk-simstep .lk-opts.lk-simtf .lk-txt{flex:0 1 auto}
+.lk-simstep .lk-fb:not(:empty){margin-top:8px}
+
+/* ideas: locked until their step ticks, then "found" */
+.lk-notice.lk-simnotice ul,.lk-notice.lk-simnotice ol{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.lk-notice.lk-simnotice li.lk-idea{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--lk-line);border-radius:var(--lk-r-s);background:var(--lk-canvas);color:var(--lk-muted);font-size:14px;line-height:1.5}
+.lk-notice.lk-simnotice li.lk-idea:first-child{border-top:1px solid var(--lk-line)}
+.lk-notice.lk-simnotice li.lk-idea::before{content:none;display:none}
+.lk-idea .lk-ico{background:#fff;color:var(--lk-muted)}
+.lk-idea>span:last-child{flex:1;min-width:0;padding-top:3px}
+.lk-notice.lk-simnotice li.lk-idea.is-found{background:var(--lk-accent-soft);border-color:var(--lk-accent-line);color:var(--lk-ink);font-size:16px}
+.lk-idea.is-found .lk-ico{background:#fff;color:var(--lk-accent-deep)}
+.lk-idea.is-found>span:last-child{padding-top:2px}
+.lk-pop{animation:lkSimPop .35s var(--lk-ease) both}
+@keyframes lkSimPop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+@media (max-width:420px){.lk-steps.lk-simsteps li.lk-simstep,.lk-notice.lk-simnotice li.lk-idea{gap:10px;padding:12px}}
+
+.lk-vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+@media (prefers-reduced-motion:reduce){
+  .lk-pop{animation:none}
+  .lk-simpart .lk-sim iframe,.lk-steps.lk-simsteps li.lk-simstep,.lk-tick{transition:none}
+}

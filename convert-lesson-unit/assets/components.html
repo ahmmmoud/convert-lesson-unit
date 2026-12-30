@@ -1,0 +1,2727 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="lk-file" content="components.html">
+<title>Lesson kit: every component</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<style id="lesson-kit">
+/* =====================================================================
+   Lesson kit (lk-) : shared styles for lesson content pages that run
+   inside the student app (in an iframe). Inline this file in every
+   lesson HTML inside <style id="lesson-kit">. Light only. Plain CSS.
+   Subject colour comes from three tokens: --lk-accent (marks, bars),
+   --lk-accent-soft (tinted fills), --lk-accent-deep (text and fills
+   under white text, always 4.5:1 or more). The JS derives them from
+   ?accent=#hex; ?subject= picks one of the defaults below.
+   ===================================================================== */
+
+:root{
+  /* subject accent (default: Maths) */
+  --lk-accent:#7b5cf0; --lk-accent-soft:#efeaff; --lk-accent-deep:#5b3fd6;
+  --lk-accent-line:#c9bbf9;
+
+  /* app neutrals (the app's --ink, --text, --muted, --line, --line2) */
+  --lk-ink:#1d2a44; --lk-text:#26324b; --lk-muted:#566580;
+  --lk-line:#d5e0ea; --lk-line-soft:#edf1f5; --lk-line-strong:#b4c4d6; --lk-canvas:#f8fafd; --lk-surface:#fff;
+
+  /* actions use the app's blue on every subject, like the app */
+  --lk-action:#2a6cea; --lk-action-deep:#1f5fd6; --lk-action-soft:#e7f0ff; --lk-action-hover:#2161d8;
+
+  /* shared roles: same hex values as the app (--ok, --bad, hint yellow, info blue) */
+  --lk-ok:#0f7d43; --lk-ok-deep:#0b6a38; --lk-ok-soft:#e3f6ea; --lk-ok-line:#9fd6b5;
+  --lk-bad:#c42a43; --lk-bad-soft:#fde8ec; --lk-bad-line:#f2b8c3;
+  --lk-tip:#fffbea; --lk-tip-line:#f0d98c; --lk-tip-text:#6b4a00; --lk-tip-ico:#b7791f;
+  --lk-info:#e7f0ff; --lk-info-line:#b9cff7; --lk-info-text:#1f5fd6;
+  --lk-dark:#1d2a44; --lk-on-dark:#fff;
+
+  /* shapes: outer cards 20, inner elements 12, small badges 8, pills 999 */
+  --lk-r:20px; --lk-r-s:12px; --lk-r-xs:8px; --lk-r-pill:999px;
+  /* the app's --sh, for raised cards only; inner elements get no shadow */
+  --lk-shadow:0 1px 2px rgba(20,50,90,.05),0 10px 30px rgba(20,50,90,.07);
+  --lk-ease:cubic-bezier(.22,.61,.36,1);
+  --lk-focus:0 0 0 2px #fff,0 0 0 4px var(--lk-action);
+  --lk-font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Arial,sans-serif;
+  color-scheme:light;
+}
+/* default palettes per subject (the app's own values) */
+html[data-lk-subject=science]{--lk-accent:#13a07a;--lk-accent-soft:#e2f6ef;--lk-accent-deep:#0c7a5c;--lk-accent-line:#a1dcca}
+html[data-lk-subject=english]{--lk-accent:#e0536b;--lk-accent-soft:#fde9ec;--lk-accent-deep:#c23752;--lk-accent-line:#f3b6c1}
+html[data-lk-subject=ai]{--lk-accent:#2a6cea;--lk-accent-soft:#e7f0ff;--lk-accent-deep:#1f5fd6;--lk-accent-line:#aac4f7}
+html[data-lk-subject=arabic]{--lk-accent:#d98e00;--lk-accent-soft:#fff3d9;--lk-accent-deep:#8f5d00;--lk-accent-line:#f0cd8a}
+
+/* ---------- base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+/* nothing in a lesson ever scrolls sideways (clip, unlike hidden, keeps position:sticky working) */
+html,body.lk{overflow-x:clip}
+/* the app's scrollbar: thin, #c3d0dd thumb, clear track, no arrows */
+/* standard props only where WebKit scrollbars are not supported: Chrome ignores ::-webkit-scrollbar on elements that set them */
+@supports not selector(::-webkit-scrollbar){html,.lk *{scrollbar-width:thin;scrollbar-color:#c3d0dd transparent}}
+html::-webkit-scrollbar,.lk ::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+html::-webkit-scrollbar-track,.lk ::-webkit-scrollbar-track{background:transparent}
+html::-webkit-scrollbar-thumb,.lk ::-webkit-scrollbar-thumb{background:#c3d0dd;border-radius:999px}
+html::-webkit-scrollbar-thumb:hover,.lk ::-webkit-scrollbar-thumb:hover{background:#a9b9ca}
+html::-webkit-scrollbar-button,.lk ::-webkit-scrollbar-button{display:none;width:0;height:0}
+html::-webkit-scrollbar-corner,.lk ::-webkit-scrollbar-corner{background:transparent}
+body.lk{margin:0;background:#fff;color:var(--lk-text);font-family:var(--lk-font);font-size:16px;line-height:1.6}
+:where(.lk) img{max-width:100%;height:auto}
+:where(.lk) :where(h1,h2,h3,h4){color:var(--lk-ink);line-height:1.3;margin:0}
+:where(.lk) p{margin:0 0 10px}
+:where(.lk) p:last-child{margin-bottom:0}
+:where(.lk) button{font:inherit;color:inherit}
+.lk :focus-visible{outline:none;box-shadow:var(--lk-focus);border-radius:var(--lk-r-xs)}
+.lk [data-lk-off]{display:none!important}  /* hidden by a flag */
+.lk [hidden]{display:none!important}       /* the hidden attribute always wins */
+.lk-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.lk-page{max-width:784px;margin:0 auto;padding:8px 32px 48px}
+@media (max-width:560px){.lk-page{padding:8px 16px 32px}}
+.lk-page>*+*,.lk-part>*+*{margin-top:18px}
+
+/* ---------- parts (a page is split into parts) ---------- */
+.lk-part{scroll-margin-top:72px}
+.lk-part+.lk-part{margin-top:40px}
+.lk-part-head{margin:24px 0 4px}
+.lk-crumb{display:block;font-size:12px;line-height:16px;font-weight:600;color:var(--lk-muted);margin-bottom:4px}
+.lk-part-head h2{font-size:24px;font-weight:800;line-height:1.25;letter-spacing:-.01em}
+@media (max-width:560px){.lk-part-head h2{font-size:20px}}
+
+/* paged mode: one part at a time, parts row on top, footer below */
+.lk-paged .lk-part[data-lk-hide]{display:none}
+.lk-paged .lk-part{animation:lkIn .3s var(--lk-ease) both}
+.lk-paged .lk-part+.lk-part{margin-top:0}
+@keyframes lkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lk-partsbar{position:sticky;top:0;z-index:20;display:none;gap:6px;padding:12px 32px;margin:0 -32px;background:#fff;border-bottom:1px solid var(--lk-line-soft);overflow-x:auto;scrollbar-width:none}
+.lk-partsbar::-webkit-scrollbar{display:none}
+.lk-paged .lk-partsbar{display:flex}
+@media (max-width:560px){.lk-partsbar{padding:10px 16px;margin:0 -16px}}
+/* the app reader's part pills: "Part 1", "Part 2" … current filled blue, seen ones green with a check */
+.lk-partbtn{flex:none;display:inline-flex;align-items:center;gap:8px;height:36px;min-width:36px;padding:0 12px 0 6px;border-radius:var(--lk-r-s);border:1px solid var(--lk-line);background:#fff;color:var(--lk-ink);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+/* "1 Learn": the number in a small circle, the keyword as the label */
+.lk-pn{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--lk-line-soft);color:var(--lk-ink);font-size:12px;font-weight:700;line-height:1}
+.lk-partbtn[aria-current=step] .lk-pn{background:#fff;color:var(--lk-action-deep)}
+.lk-pn svg{width:13px;height:13px;stroke-width:3;flex:none}
+.lk-partbtn.is-seen .lk-pn{background:var(--lk-ok);color:#fff}
+.lk-partbtn.is-seen .lk-pn>span{display:none}
+.lk-partbtn:hover{border-color:var(--lk-line-strong)}
+.lk-partbtn[aria-current=step]{background:var(--lk-action);border-color:var(--lk-action);color:#fff}
+.lk-partbtn.is-seen:not([aria-current]){color:var(--lk-ok);border-color:var(--lk-ok-line)}
+/* a passed part with questions still to try: a small amber dot instead of the check (the label says how many) */
+.lk-partbtn.is-todo:not([aria-current]){border-color:var(--lk-tip-line)}
+.lk-todo{position:absolute;top:-1px;inset-inline-end:-1px;width:9px;height:9px;border-radius:50%;background:var(--lk-tip-ico);box-shadow:0 0 0 2px #fff}
+.lk-foot{position:sticky;bottom:0;z-index:20;display:none;align-items:center;gap:12px;margin:32px -32px 0;padding:12px 32px;background:#fff;border-top:1px solid var(--lk-line-soft)}
+.lk-paged .lk-foot{display:flex}
+/* paged: the page fills the frame and the footer sits flush on its bottom edge */
+.lk-paged .lk-page{display:flex;flex-direction:column;min-height:100vh;padding-bottom:0}
+.lk-paged .lk-page>*{min-width:0}
+.lk-paged .lk-page>.lk-foot{margin-top:auto}
+.lk-paged .lk-part{margin-bottom:32px}
+@media (max-width:560px){.lk-paged .lk-part{margin-bottom:24px}}
+@media (max-width:560px){.lk-foot{margin:24px -16px 0;padding:12px 16px}}
+.lk-foot-info{flex:1;min-width:0;font-size:14px;color:var(--lk-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-foot-info b{color:var(--lk-ink);font-weight:600}
+@media (max-width:520px){.lk-foot-info{display:none}.lk-foot .lk-btn--primary,.lk-foot .lk-btn--success{flex:1}}
+
+/* ---------- buttons ---------- */
+.lk-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:var(--lk-r-s);border:1px solid var(--lk-line-strong);background:#fff;color:var(--lk-action-deep);font-size:16px;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer;text-decoration:none;transition:transform .15s,background .2s,border-color .2s,box-shadow .2s}
+.lk-btn:hover:not(:disabled){background:#f4f8fd}
+.lk-btn:active:not(:disabled){transform:scale(.97)}
+.lk-btn svg{width:18px;height:18px;flex:none}
+.lk-btn--primary{background:var(--lk-action);border-color:var(--lk-action);color:#fff}
+.lk-btn--primary:hover:not(:disabled){background:var(--lk-action-hover);box-shadow:0 4px 12px rgba(42,108,234,.25)}
+.lk-btn--success{background:var(--lk-ok);border-color:var(--lk-ok);color:#fff}
+.lk-btn--success:hover:not(:disabled){background:var(--lk-ok-deep);box-shadow:0 4px 12px rgba(15,125,67,.22)}
+.lk-btn--quiet{border-color:transparent;background:transparent;color:var(--lk-action-deep);padding:0 12px}
+.lk-btn--quiet:hover:not(:disabled){background:var(--lk-canvas)}
+.lk-btn--small{min-height:36px;padding:0 14px;font-size:14px}
+.lk-btn:disabled{opacity:.5;cursor:default}
+.lk-btn--success:disabled{opacity:1;background:var(--lk-ok-soft);border-color:var(--lk-ok-line);color:var(--lk-ok)}
+.lk-btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+
+/* ---------- component label: icon + word, one per component ---------- */
+.lk-label{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lk-muted)}
+.lk-ico{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:var(--lk-r-xs);flex:none;background:var(--lk-canvas);color:var(--lk-ink)}
+.lk-ico svg{width:18px;height:18px}
+/* the app's small pill tag (.chip): 11px, grey pill */
+.lk-label .lk-tag{margin-inline-start:auto;padding:2px 10px;border-radius:var(--lk-r-pill);background:var(--lk-line-soft);text-transform:none;letter-spacing:0;font-weight:600;font-size:11px;line-height:16px;color:var(--lk-muted);white-space:nowrap}
+.lk-label .lk-tag:empty{display:none}
+
+/* shared box shape */
+.lk-box{position:relative;border-radius:var(--lk-r);padding:20px;background:#fff;border:1px solid var(--lk-line);box-shadow:var(--lk-shadow)}
+@media (max-width:560px){.lk-box{padding:16px}}
+.lk-box>h3{font-size:18px;font-weight:700;margin:0 0 8px}
+
+/* ================= WARM-UP ================= */
+
+/* Scenario: plain app card; the tinted icon names it */
+.lk-scenario{}
+.lk-scenario .lk-ico{background:var(--lk-accent-soft);color:var(--lk-accent-deep)}
+.lk-scenario>p{font-size:16px;line-height:1.65}
+
+/* Opening question: soft accent panel around one question */
+.lk-opening{background:var(--lk-accent-soft);border-color:transparent;box-shadow:none}
+.lk-opening .lk-label{color:var(--lk-accent-deep)}
+.lk-opening .lk-ico{background:#fff;color:var(--lk-accent-deep)}
+.lk-opening .lk-q{background:#fff;border-radius:var(--lk-r-s);padding:16px;border:0;box-shadow:none}
+
+/* Think about it, without a question (lk-wonder): the same soft accent panel as the opening.
+   A wondering in large type, a short "have a think" line, a friendly button that opens the reveal. */
+.lk-wonder{background:var(--lk-accent-soft);border-color:transparent;box-shadow:none}
+.lk-wonder .lk-label{color:var(--lk-accent-deep)}
+.lk-wonder .lk-ico{background:#fff;color:var(--lk-accent-deep)}
+.lk-wonder>.lk-wonder-q{font-size:20px;line-height:1.4;font-weight:700;color:var(--lk-ink)}
+.lk-wonder>p:not(.lk-wonder-q){margin-top:8px;font-size:16px;color:var(--lk-text)}
+.lk-wonder .lk-btnrow{margin-top:16px}
+.lk-wonder-btn{white-space:normal;text-align:center}
+.lk-wonder-more{margin-top:16px;padding:16px;border-radius:var(--lk-r-s);background:#fff}
+.lk-wonder-more>*+*{margin-top:8px}
+.lk-wonder-more:focus{outline:none}
+.lk-wonder-more:focus-visible{box-shadow:var(--lk-focus)}
+.lk-wonder-more.is-new{animation:lkIn .3s var(--lk-ease) both}
+
+/* Question to investigate: white card, larger text */
+.lk-investigate{}
+.lk-investigate .lk-label{margin-bottom:4px}
+.lk-investigate .lk-ico{background:var(--lk-dark);color:#fff}
+.lk-investigate>p{font-size:20px;line-height:1.4;font-weight:600;color:var(--lk-ink)}
+
+/* Simulation frame */
+.lk-sim{background:var(--lk-canvas);box-shadow:none}
+.lk-sim .lk-ico{background:var(--lk-dark);color:#fff}
+.lk-sim iframe{display:block;width:100%;height:var(--lk-sim-h,520px);border:1px solid var(--lk-line);border-radius:var(--lk-r-s);background:#fff}
+.lk-sim>p{font-size:14px;color:var(--lk-muted)}
+.lk-changes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:0;list-style:none}
+.lk-changes li{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:var(--lk-r-pill);background:#fff;border:1px solid var(--lk-line);font-size:14px;color:var(--lk-ink)}
+.lk-changes li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lk-accent)}
+
+/* What to do: numbered steps on a thin line */
+.lk-steps{border:0;padding:0;background:transparent}
+.lk-steps ol{list-style:none;margin:0;padding:0;counter-reset:lks}
+.lk-steps li{position:relative;counter-increment:lks;padding:4px 0 12px;padding-inline-start:44px;min-height:32px}
+.lk-steps li::before{content:counter(lks);position:absolute;inset-inline-start:0;top:2px;width:28px;height:28px;border-radius:50%;background:var(--lk-accent-soft);color:var(--lk-accent-deep);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.lk-steps li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:13.5px;top:34px;bottom:4px;width:1px;background:var(--lk-accent-line)}
+
+/* What to notice: white card, small accent dots */
+.lk-notice{}
+.lk-notice .lk-ico{background:var(--lk-accent-soft);color:var(--lk-accent-deep)}
+.lk-notice ul{list-style:none;margin:0;padding:0}
+.lk-notice li{position:relative;padding:8px 0;padding-inline-start:28px;border-top:1px solid var(--lk-line-soft)}
+.lk-notice li:first-child{border-top:0}
+.lk-notice li::before{content:"";position:absolute;inset-inline-start:4px;top:17px;width:8px;height:8px;border-radius:50%;background:var(--lk-accent)}
+
+/* ================= LO EXPLANATION ================= */
+
+/* How this connects to the lesson: quiet canvas card, link icon */
+.lk-connect{background:var(--lk-canvas);box-shadow:none}
+.lk-connect .lk-ico{background:var(--lk-accent-soft);color:var(--lk-accent-deep)}
+.lk-connect>p{font-size:16px}
+.lk-path{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.lk-path li{padding:4px 12px;border-radius:var(--lk-r-pill);font-size:13px;font-weight:600;background:#fff;color:var(--lk-muted);border:1px solid var(--lk-line)}
+.lk-path li[aria-current]{background:var(--lk-accent-deep);color:#fff;border-color:var(--lk-accent-deep)}
+
+/* Goal: soft accent fill, target icon in a white circle */
+.lk-goal{display:flex;gap:14px;align-items:flex-start}
+.lk-goal .lk-label{display:none}
+.lk-goal .lk-goal-ico{flex:none;width:44px;height:44px;border-radius:50%;background:var(--lk-accent-soft);color:var(--lk-accent-deep);display:flex;align-items:center;justify-content:center}
+.lk-goal .lk-goal-ico svg{width:24px;height:24px}
+.lk-goal .lk-goal-k{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lk-accent-deep);margin-bottom:4px}
+.lk-goal p{font-size:18px;line-height:1.5;color:var(--lk-ink);font-weight:500}
+
+/* Concept: plain white card, book icon */
+.lk-concept{}
+.lk-concept .lk-ico{background:var(--lk-accent-soft);color:var(--lk-accent-deep)}
+.lk-eg{margin-top:12px;padding:12px 16px;border-radius:var(--lk-r-s);background:var(--lk-canvas);border:1px solid var(--lk-line);font-size:16px}
+.lk-eg::before{content:attr(data-k);display:inline-block;margin-inline-end:8px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lk-accent-deep)}
+.lk-eg:not([data-k])::before{content:"Example"}
+
+/* Rule: soft accent panel, larger statement */
+.lk-rule{background:var(--lk-accent-soft);border-color:transparent;box-shadow:none}
+.lk-rule .lk-label{color:var(--lk-accent-deep)}
+.lk-rule .lk-ico{background:var(--lk-accent-deep);color:#fff}
+.lk-rule>p{font-size:18px;line-height:1.5;font-weight:600;color:var(--lk-ink)}
+.lk-rule>p+p{font-size:16px;font-weight:400}
+
+/* Key words: term tiles */
+.lk-vocab{background:#fff}
+.lk-vocab .lk-ico{background:var(--lk-accent-soft);color:var(--lk-accent-deep)}
+.lk-vocab dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:0}
+.lk-vocab dl>div{padding:12px 16px;border-radius:var(--lk-r-s);background:var(--lk-canvas);border:1px solid var(--lk-line)}
+.lk-vocab dt{font-weight:700;color:var(--lk-accent-deep)}
+.lk-vocab dd{margin:4px 0 0;font-size:14px}
+
+/* Worked example: canvas panel with numbered steps */
+.lk-example{background:var(--lk-canvas);box-shadow:none}
+.lk-example .lk-ico{background:var(--lk-accent-soft);color:var(--lk-accent-deep)}
+.lk-ex-task{font-size:18px;font-weight:600;color:var(--lk-ink)}
+.lk-ex-steps{list-style:none;margin:14px 0 0;padding:0}
+.lk-ex-steps>li{position:relative;padding:2px 0 16px;padding-inline-start:44px}
+.lk-ex-steps>li[hidden]{display:none}
+.lk-ex-steps>li::before{content:attr(data-n);position:absolute;inset-inline-start:0;top:0;width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid var(--lk-accent-line);color:var(--lk-accent-deep);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.lk-ex-steps>li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:13.5px;top:32px;bottom:4px;width:1px;background:var(--lk-accent-line)}
+.lk-ex-steps>li.is-new{animation:lkIn .3s var(--lk-ease) both}
+.lk-step-k{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lk-muted);line-height:16px;margin-bottom:4px}
+.lk-ex-steps>li.lk-ex-answer::before{content:"";background:var(--lk-ok) center/16px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");border-color:var(--lk-ok)}
+.lk-ex-answer .lk-step-k{color:var(--lk-ok)}
+.lk-ex-answer>div{padding:12px 16px;border-radius:var(--lk-r-s);background:var(--lk-ok-soft);border:1px solid var(--lk-ok-line);color:var(--lk-ink);font-weight:600}
+.lk-ex-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lk-ex-count{font-size:13px;color:var(--lk-muted);margin-inline-start:auto}
+
+/* Guided practice set ("Your turn"): white card, questions split by hairlines */
+.lk-practice{padding:0;overflow:hidden}
+.lk-practice>.lk-label{margin:0;padding:16px 20px 0}
+.lk-practice>.lk-label .lk-ico{background:var(--lk-accent-soft);color:var(--lk-accent-deep)}
+.lk-practice>:not(.lk-label){margin-inline:20px}
+.lk-practice>:not(.lk-label):first-of-type{margin-top:12px}
+.lk-practice>p{font-size:16px;margin-top:12px}
+.lk-practice>.lk-q{border:0;border-top:1px solid var(--lk-line-soft);border-radius:0;padding:20px 0;box-shadow:none}
+.lk-practice>.lk-q:first-of-type,.lk-practice>.lk-label+.lk-q{border-top:0}
+.lk-practice-done{margin:0 20px 20px;padding:12px 16px;border-radius:var(--lk-r-s);background:var(--lk-ok-soft);border:1px solid var(--lk-ok-line);color:var(--lk-ok);font-weight:600;display:flex;gap:8px;align-items:center}
+.lk-practice-done svg{width:20px;height:20px;flex:none}
+/* optional questions after the first 2: hidden until "Want more practice?" is tapped */
+.lk-practice:not(.is-more) .lk-q-opt{display:none}
+.lk-more{display:flex;justify-content:center;padding:4px 0 16px;border-top:1px solid var(--lk-line-soft)}
+.lk-more .lk-btn{white-space:normal;text-align:center}
+.lk-more-n{font-weight:500;color:var(--lk-muted)}
+.lk-practice>.lk-practice-done+.lk-more{border-top:0;padding-top:0}
+.lk-opt-tag{display:table;margin-bottom:6px;padding:2px 10px;border-radius:var(--lk-r-pill);background:var(--lk-line-soft);color:var(--lk-muted);font-size:11px;font-weight:600;line-height:16px}
+.lk-q-opt:focus{outline:none}
+.lk-q-opt:focus-visible{box-shadow:var(--lk-focus)}
+@media (max-width:560px){.lk-practice>:not(.lk-label){margin-inline:16px}.lk-practice>.lk-label{padding:16px 16px 0}}
+
+/* Hint (standalone or inside a question): yellow note with a bulb */
+.lk-hint{background:var(--lk-tip);border:1px solid var(--lk-tip-line);border-radius:var(--lk-r-s);padding:0}
+.lk-hint>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;cursor:pointer;font-size:14px;font-weight:600;color:var(--lk-tip-text);border-radius:var(--lk-r-s)}
+.lk-hint>summary::-webkit-details-marker{display:none}
+.lk-hint>summary svg{width:18px;height:18px;flex:none;color:var(--lk-tip-ico)}
+.lk-hint>summary::after{content:"";margin-inline-start:auto;width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/16px no-repeat;transition:transform .2s}
+.lk-hint[open]>summary::after{transform:rotate(180deg)}
+.lk-hint>div{padding:0 16px 12px;color:var(--lk-tip-text);font-size:16px}
+
+/* Common mistake: rose panel, warning icon, mistake row then fix row */
+.lk-mistake{background:var(--lk-bad-soft);border-color:var(--lk-bad-line);box-shadow:none}
+.lk-mistake .lk-label{color:var(--lk-bad)}
+.lk-mistake .lk-ico{background:#fff;color:var(--lk-bad)}
+.lk-mistake>p{color:var(--lk-ink)}
+.lk-mis{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lk-mis>li{background:#fff;border-radius:var(--lk-r-s);padding:12px 16px;display:grid;gap:8px}
+.lk-wrong,.lk-fix{position:relative;padding-inline-start:30px;margin:0}
+.lk-wrong::before,.lk-fix::before{content:"";position:absolute;inset-inline-start:0;top:2px;width:20px;height:20px;border-radius:50%;background-position:center;background-repeat:no-repeat;background-size:10px}
+.lk-wrong{color:var(--lk-ink)}
+.lk-wrong::before{background-color:var(--lk-bad);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E")}
+.lk-fix::before{background-color:var(--lk-ok);background-size:12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
+.lk-wrong b,.lk-fix b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-inline-end:6px}
+.lk-wrong b{color:var(--lk-bad)} .lk-fix b{color:var(--lk-ok)}
+
+/* Remember: the app's soft info-blue panel */
+.lk-remember{background:var(--lk-info);border-color:transparent;box-shadow:none}
+.lk-remember .lk-label{color:var(--lk-info-text)}
+.lk-remember .lk-ico{background:#fff;color:var(--lk-info-text)}
+.lk-remember>p{color:var(--lk-ink)}
+
+/* Key idea / takeaway: dark panel, white text */
+.lk-key{background:var(--lk-dark);border-color:transparent;box-shadow:none;color:var(--lk-on-dark)}
+.lk-key .lk-label{color:#c9d4e6}
+.lk-key .lk-ico{background:rgba(255,255,255,.14);color:#ffd166}
+.lk-key>p{color:#fff;font-size:18px;font-weight:500}
+
+/* Support ("Extra help"): calm canvas card */
+.lk-support{background:var(--lk-canvas);box-shadow:none}
+.lk-support .lk-ico{background:#fff;color:var(--lk-ink)}
+/* Stretch ("Challenge"): plain white card, rocket icon */
+.lk-stretch{}
+.lk-stretch .lk-ico{background:var(--lk-accent-deep);color:#fff}
+.lk-support>.lk-q,.lk-stretch>.lk-q{border:0;padding:8px 0 0;box-shadow:none;background:transparent}
+
+/* Reading passage: paper with paragraph numbers */
+.lk-reading{background:#fffdf8;border-color:#eee4cf}
+.lk-reading .lk-ico{background:#fff;color:var(--lk-ink);border:1px solid #eee4cf}
+.lk-reading h3{font-size:18px;margin-bottom:12px}
+.lk-reading ol{margin:0;padding:0;list-style:none;counter-reset:lkp}
+.lk-reading ol>li{position:relative;counter-increment:lkp;padding-inline-start:30px;margin-bottom:12px;font-size:18px;line-height:1.7;color:var(--lk-ink)}
+.lk-reading ol>li::before{content:counter(lkp);position:absolute;inset-inline-start:0;top:3px;font-size:12px;font-weight:700;color:var(--lk-muted)}
+.lk-reading mark{background:var(--lk-accent-soft);color:var(--lk-ink);padding:0 2px;border-radius:4px;box-shadow:inset 0 -2px 0 var(--lk-accent)}
+.lk-split{display:grid;gap:18px}
+@media (min-width:900px){.lk-split{grid-template-columns:1fr 1fr;align-items:start}.lk-split>.lk-reading{position:sticky;top:76px}}
+
+/* Tables */
+.lk-table{overflow-x:auto;border:1px solid var(--lk-line);border-radius:var(--lk-r-s);background:#fff}
+/* simple tables fit the width and wrap; only a truly wide one scrolls inside the box */
+.lk-table table{border-collapse:collapse;width:100%}
+.lk-table th,.lk-table td{overflow-wrap:break-word}
+.lk-table th{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lk-muted);text-align:start;padding:12px 16px;background:var(--lk-canvas);border-bottom:1px solid var(--lk-line)}
+.lk-table td{padding:12px 16px;border-bottom:1px solid var(--lk-line-soft);vertical-align:top}
+.lk-table tr:last-child td{border-bottom:0}
+@media (max-width:560px){.lk-table th,.lk-table td{padding:10px 12px}}
+.lk-table td.lk-num{font-variant-numeric:tabular-nums;font-weight:600;color:var(--lk-ink);white-space:nowrap}
+
+/* Figures and diagrams */
+.lk-figure{margin:0;background:var(--lk-canvas);border-radius:var(--lk-r);overflow:hidden}
+.lk-figure>button.lk-zoom{display:block;width:100%;padding:0;border:0;background:transparent;cursor:zoom-in;position:relative}
+.lk-figure img,.lk-figure svg{display:block;width:100%;height:auto}
+.lk-figure>button.lk-zoom::after{content:"Tap to enlarge";position:absolute;inset-inline-end:12px;bottom:12px;padding:4px 10px;border-radius:var(--lk-r-pill);background:rgba(29,42,68,.82);color:#fff;font-size:12px;font-weight:600}
+.lk-figure figcaption{padding:12px 16px;font-size:13px;color:var(--lk-muted)}
+.lk-figure details{padding:0 16px 12px}
+.lk-figure details>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--lk-action-deep);min-height:36px;display:flex;align-items:center}
+.lk-lightbox{position:fixed;inset:0;z-index:90;background:rgba(15,25,45,.8);display:flex;align-items:center;justify-content:center;padding:16px}
+.lk-lightbox>svg{display:block;width:100%;max-width:1100px;height:auto;max-height:calc(100vh - 100px);border-radius:var(--lk-r-s);background:#fff}
+.lk-lightbox img{max-width:100%;max-height:calc(100vh - 100px);border-radius:var(--lk-r-s);background:#fff}
+.lk-lightbox .lk-btn{position:absolute;top:12px;inset-inline-end:12px}
+
+/* Number line diagram (static, made by the JS from data-*) */
+.lk-numline{display:block;width:100%;overflow-x:auto}
+.lk-numline svg{display:block;width:100%;min-width:300px;height:auto}
+.lk-nl-axis{stroke:var(--lk-ink);stroke-width:2}
+.lk-nl-tick{stroke:var(--lk-ink);stroke-width:1.5}
+.lk-nl-lab{font:600 13px var(--lk-font);fill:var(--lk-text);text-anchor:middle}
+.lk-nl-zero{fill:var(--lk-ink);font-weight:800}
+.lk-nl-dot{fill:var(--lk-accent-deep)}
+.lk-nl-mark{font:700 13px var(--lk-font);fill:var(--lk-accent-deep);text-anchor:middle}
+
+/* Listen button */
+/* Listen: the same 40px pill as the app, with its speaker icon */
+.lk-listen.lk-btn{min-height:40px;padding:0 16px;border-radius:var(--lk-r-pill);font-size:14px}
+.lk-listen[aria-pressed=true]{background:var(--lk-action);color:#fff;border-color:var(--lk-action)}
+
+/* ================= QUESTIONS ================= */
+.lk-q{border:1px solid var(--lk-line);border-radius:var(--lk-r);padding:20px;background:#fff;box-shadow:var(--lk-shadow)}
+.lk-box .lk-q,.lk-q .lk-q{box-shadow:none}
+.lk-q-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.lk-qn{flex:0 0 28px;width:28px;height:28px;margin-top:1px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--lk-r-xs);background:var(--lk-accent-soft);color:var(--lk-accent-deep);font-size:13px;font-weight:700}
+.lk-q.is-done .lk-qn{background:var(--lk-ok-soft);color:var(--lk-ok)}
+.lk-q-prompt{flex:1;min-width:0;font-size:18px;font-weight:600;color:var(--lk-ink);line-height:1.5}
+.lk-q-prompt small{display:block;font-size:14px;font-weight:400;color:var(--lk-muted);margin-top:2px}
+.lk-q-type{display:block;font-size:12px;font-weight:600;color:var(--lk-muted);margin-top:2px}
+
+/* answer options (MCQ, multi, true/false) */
+.lk-opts{display:grid;gap:8px}
+.lk-opts.lk-cols{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.lk-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 14px;text-align:start;border:1px solid var(--lk-line);border-radius:var(--lk-r-s);background:#fff;color:var(--lk-ink);font-size:16px;line-height:1.4;cursor:pointer;transition:background .2s,border-color .2s}
+.lk-opt:hover:not(:disabled){background:var(--lk-canvas);border-color:var(--lk-line-strong)}
+.lk-opt .lk-let{flex:0 0 28px;height:28px;border-radius:var(--lk-r-xs);background:var(--lk-canvas);border:1px solid var(--lk-line);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--lk-ink)}
+.lk-opt[data-multi] .lk-let{background:#fff;border-color:var(--lk-line-strong)}
+.lk-opt[aria-pressed=true]{border-color:var(--lk-action);background:var(--lk-action-soft)}
+.lk-opt[data-multi][aria-pressed=true] .lk-let{background:var(--lk-action);border-color:var(--lk-action);color:#fff}
+.lk-opt .lk-txt{flex:1;min-width:0}
+.lk-opt .lk-mk{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;white-space:nowrap}
+.lk-opt .lk-mk:empty{display:none}
+.lk-opt .lk-mk svg{width:18px;height:18px;flex:none}
+.lk-opt.is-right{border-color:var(--lk-ok);background:var(--lk-ok-soft)}
+.lk-opt.is-right .lk-let{background:var(--lk-ok);color:#fff;border-color:var(--lk-ok)}
+.lk-opt.is-right .lk-mk{color:var(--lk-ok)}
+.lk-opt.is-wrong{border-color:var(--lk-bad);background:var(--lk-bad-soft)}
+.lk-opt.is-wrong .lk-let{background:var(--lk-bad);color:#fff;border-color:var(--lk-bad)}
+.lk-opt.is-wrong .lk-mk{color:var(--lk-bad)}
+.lk-opt:disabled{cursor:default}
+.lk-opt:disabled:not(.is-right):not(.is-wrong){color:var(--lk-muted)}
+.lk-tf{grid-template-columns:1fr 1fr}
+.lk-tf .lk-opt{justify-content:center;font-weight:600}
+.lk-tf .lk-opt svg{width:18px;height:18px;flex:none}
+
+/* chips: used by order, fill, sort and match */
+.lk-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:var(--lk-r-s);border:1px solid var(--lk-line-strong);background:#fff;color:var(--lk-ink);font-size:16px;font-weight:600;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:background .15s,border-color .15s}
+.lk-chip:hover:not(:disabled){background:var(--lk-canvas)}
+.lk-chip[aria-pressed=true]{border-color:var(--lk-action);background:var(--lk-action-soft)}
+.lk-chip.is-right{border-color:var(--lk-ok);background:var(--lk-ok-soft)}
+.lk-chip.is-wrong{border-color:var(--lk-bad);background:var(--lk-bad-soft)}
+.lk-chip.is-dragging{opacity:.5}
+.lk-chip:disabled{cursor:default;color:var(--lk-ink)}
+.lk-bank{display:flex;flex-wrap:wrap;gap:8px;min-height:60px;padding:8px;border-radius:var(--lk-r-s);background:var(--lk-canvas);border:1px solid var(--lk-line)}
+.lk-bank:empty::before{content:attr(data-empty);align-self:center;padding:0 6px;font-size:14px;color:var(--lk-muted)}
+.lk-bank-k{display:block;font-size:12px;font-weight:600;color:var(--lk-muted);margin:12px 0 6px}
+.lk-drop-on{outline:2px solid var(--lk-action);outline-offset:2px}
+
+/* order */
+.lk-slots{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lk-slot{display:flex;align-items:center;gap:6px}
+.lk-slot>button.lk-slot-empty{min-width:72px;min-height:44px;border:1px dashed var(--lk-line-strong);border-radius:var(--lk-r-s);background:#fff;color:var(--lk-muted);font-size:13px;font-weight:600;cursor:pointer}
+.lk-slot>button.lk-slot-empty.is-next{border-color:var(--lk-action);color:var(--lk-action-deep)}
+/* the separator sits before every slot but the first, so a wrapped row never ends with a stray one */
+.lk-slot+.lk-slot::before{content:attr(data-sep);color:var(--lk-muted);font-weight:700}
+.lk-slot[data-sep=""]::before{display:none}
+.lk-ends{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--lk-muted);margin-bottom:6px}
+
+/* fill the blank */
+.lk-fill-text{font-size:18px;line-height:2.4;color:var(--lk-ink)}
+.lk-blank{display:inline-flex;align-items:center;justify-content:center;min-width:96px;min-height:40px;margin:0 4px;padding:2px 12px;vertical-align:middle;border:1px dashed var(--lk-line-strong);border-radius:var(--lk-r-s);background:var(--lk-canvas);color:var(--lk-ink);font-size:16px;font-weight:700;cursor:pointer;line-height:1.3}
+.lk-blank:empty::after,.lk-blank.is-empty::after{content:"tap a word";font-weight:500;font-size:13px;color:var(--lk-muted)}
+.lk-blank[aria-pressed=true]{border-style:solid;border-color:var(--lk-action);background:var(--lk-action-soft)}
+.lk-blank.is-right{border-style:solid;border-color:var(--lk-ok);background:var(--lk-ok-soft)}
+.lk-blank.is-wrong{border-style:solid;border-color:var(--lk-bad);background:var(--lk-bad-soft)}
+
+/* match pairs */
+.lk-match{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.lk-match-col{display:grid;gap:8px;align-content:start}
+.lk-match-col .lk-chip{width:100%;justify-content:flex-start;text-align:start;font-weight:500}
+.lk-pairno{flex:none;width:24px;height:24px;border-radius:var(--lk-r-xs);background:var(--lk-accent-deep);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.lk-chip.is-paired{border-color:var(--lk-accent);background:var(--lk-accent-soft)}
+
+/* sort into groups */
+.lk-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.lk-group{border:1px solid var(--lk-line);border-radius:var(--lk-r-s);background:#fff;min-height:120px;display:flex;flex-direction:column;overflow:hidden}
+.lk-group>button.lk-group-head{min-height:44px;border:0;border-bottom:1px solid var(--lk-line);border-radius:0;background:var(--lk-canvas);color:var(--lk-ink);font-weight:700;font-size:14px;cursor:pointer;padding:6px 12px}
+.lk-group.is-ready{border-color:var(--lk-action)}
+.lk-group.is-ready>button.lk-group-head{background:var(--lk-action);color:#fff}
+.lk-group-items{display:flex;flex-wrap:wrap;gap:6px;padding:8px}
+
+/* number line pick */
+.lk-nlq{position:relative;padding:8px 0 0}
+.lk-nlq svg{display:block;width:100%;height:auto;touch-action:none;cursor:pointer}
+.lk-nlq .lk-nl-handle{fill:var(--lk-action);stroke:#fff;stroke-width:2}
+/* no outline in any state; keyboard focus draws the app's ring (2px white + 2px blue) around the dot */
+.lk-nlq svg,.lk-nlq svg *,.lk-nlq [role=slider]{outline:none!important;box-shadow:none!important}
+.lk-nlq .lk-nl-ring,.lk-nlq .lk-nl-ring2{fill:none;stroke:none}
+.lk-nlq [role=slider]:focus-visible .lk-nl-ring2{stroke:#fff;stroke-width:2}
+.lk-nlq [role=slider]:focus-visible .lk-nl-ring{stroke:var(--lk-action);stroke-width:2}
+.lk-nl-val{font-size:14px;color:var(--lk-muted);margin-top:4px}
+.lk-nl-val b{color:var(--lk-ink);font-size:18px}
+.lk-nlq.is-right .lk-nl-handle{fill:var(--lk-ok)}
+.lk-nlq.is-wrong .lk-nl-handle{fill:var(--lk-bad)}
+
+/* feedback, hint, solution */
+.lk-q-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.lk-q-bar:empty{display:none}
+/* a question's hint: a quiet "Hint" button beside Check opens the soft yellow panel */
+.lk-hintbtn{min-height:36px;padding:0 12px;border-color:transparent;background:transparent;color:var(--lk-tip-text);font-size:14px}
+.lk-hintbtn svg{color:var(--lk-tip-ico)}
+.lk-hintbtn:hover:not(:disabled){background:var(--lk-tip)}
+.lk-hintbtn[aria-expanded=true]{background:var(--lk-tip);border-color:var(--lk-tip-line)}
+.lk-q-hint{margin-top:12px;display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:var(--lk-r-s);background:var(--lk-tip);border:1px solid var(--lk-tip-line);color:var(--lk-tip-text);font-size:16px;line-height:1.5}
+.lk-q-hint>svg{width:20px;height:20px;flex:none;margin-top:2px;color:var(--lk-tip-ico)}
+.lk-q-hint b{display:block;font-size:14px;color:var(--lk-tip-text)}
+.lk-q-hint.is-new{animation:lkIn .25s var(--lk-ease) both}
+.lk-fb{margin-top:12px;padding:12px 16px;padding-inline-start:46px;border-radius:var(--lk-r-s);position:relative;font-size:16px;line-height:1.5;color:var(--lk-ink)}
+.lk-fb:empty{display:none}
+.lk-fb::before{content:"";position:absolute;inset-inline-start:16px;top:14px;width:20px;height:20px;background:currentColor;-webkit-mask:center/20px no-repeat;mask:center/20px no-repeat}
+.lk-fb b{display:block;font-size:16px}
+.lk-fb.is-ok{background:var(--lk-ok-soft);border:1px solid var(--lk-ok-line)}
+.lk-fb.is-ok::before{color:var(--lk-ok);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
+.lk-fb.is-ok b{color:var(--lk-ok)}
+.lk-fb.is-try{background:var(--lk-bad-soft);border:1px solid var(--lk-bad-line)}
+.lk-fb.is-try::before{color:var(--lk-bad);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.8 9.8 0 0 0-6.7 2.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.8 9.8 0 0 0-6.7 2.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E")}
+.lk-fb.is-try b{color:var(--lk-bad)}
+.lk-fb.is-info{background:var(--lk-info);border:1px solid var(--lk-info-line)}
+.lk-fb.is-info::before{color:var(--lk-info-text);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4M12 8h.01'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4M12 8h.01'/%3E%3C/svg%3E")}
+.lk-fb.is-info b{color:var(--lk-info-text)}
+.lk-solution{margin-top:12px;padding:16px;border-radius:var(--lk-r-s);background:var(--lk-canvas);border:1px solid var(--lk-line)}
+.lk-solution>.lk-step-k{margin-bottom:8px}
+/* worked steps on a question: revealed one at a time; the line stops at the last step showing */
+.lk-solution .lk-ex-steps>li:has(+li[hidden])::after{display:none}
+.lk-solution .lk-ex-steps>li:focus{outline:none}
+.lk-solution .lk-ex-steps>li:focus-visible{box-shadow:var(--lk-focus);border-radius:var(--lk-r-xs)}
+.lk-sol-bar{margin-top:-4px}
+.lk-seehow{margin-top:8px}
+
+/* Reveal ("Think first, then show") */
+.lk-reveal{border:1px solid var(--lk-line);border-radius:var(--lk-r);background:#fff;box-shadow:var(--lk-shadow)}
+.lk-reveal>summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px;cursor:pointer;font-weight:600;color:var(--lk-ink);border-radius:var(--lk-r)}
+.lk-reveal>summary::-webkit-details-marker{display:none}
+.lk-reveal>summary .lk-ico{background:var(--lk-action-soft);color:var(--lk-action-deep)}
+.lk-reveal>summary::after{content:"Show";flex:none;margin-inline-start:auto;display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:var(--lk-r-pill);background:var(--lk-action);color:#fff;font-size:13px}
+.lk-reveal[open]>summary::after{content:"Hide";background:#fff;color:var(--lk-action-deep);box-shadow:inset 0 0 0 1px var(--lk-line-strong)}
+.lk-reveal>div{padding:0 16px 16px}
+
+/* Reflection: thought bubble around a question where every answer is fine */
+.lk-reflect{background:var(--lk-canvas);box-shadow:none}
+.lk-reflect .lk-ico{background:#fff;color:var(--lk-ink)}
+.lk-reflect>.lk-q{border:0;background:transparent;padding:0;box-shadow:none}
+
+/* ================= REAL LIFE ================= */
+.lk-context{padding:0;overflow:hidden}
+.lk-context>.lk-figure{border-radius:0}
+.lk-context>:not(.lk-figure){margin-inline:20px}
+.lk-context>.lk-label{margin-top:16px}
+.lk-context>:last-child{margin-bottom:20px}
+.lk-context .lk-ico{background:var(--lk-accent-soft);color:var(--lk-accent-deep)}
+.lk-context .lk-place{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:var(--lk-r-pill);background:var(--lk-accent-soft);color:var(--lk-accent-deep);font-size:13px;font-weight:700}
+.lk-context h3{font-size:18px;font-weight:700}
+@media (max-width:560px){.lk-context>:not(.lk-figure){margin-inline:16px}}
+
+/* ================= SUMMARY ================= */
+
+/* Key rules: numbered tiles in a grid, term on top */
+.lk-keyrules{counter-reset:lkr}
+.lk-keyrules h3{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lk-muted);margin:16px 0 8px}
+.lk-rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.lk-krule{counter-increment:lkr;position:relative;padding:14px 16px;padding-top:44px;border-radius:var(--lk-r-s);background:var(--lk-canvas);border:1px solid var(--lk-line)}
+.lk-krule::before{content:counter(lkr);position:absolute;top:12px;inset-inline-start:14px;width:24px;height:24px;border-radius:var(--lk-r-xs);background:var(--lk-accent-soft);color:var(--lk-accent-deep);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.lk-krule>b,.lk-krule>strong{position:absolute;top:12px;inset-inline-start:46px;inset-inline-end:12px;line-height:24px;font-size:16px;color:var(--lk-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-krule>p{font-size:14px;margin:0}
+.lk-krule .lk-eg{margin-top:8px;padding:6px 10px;font-size:14px;background:#fff}
+
+/* Mind map: root pill on top, branches as tiles joined by thin lines */
+.lk-mindmap{background:var(--lk-canvas);box-shadow:none}
+.lk-mm-root{display:table;margin:0 auto;padding:12px 20px;border-radius:var(--lk-r-pill);background:var(--lk-dark);color:#fff;font-weight:700;font-size:18px;text-align:center;position:relative}
+.lk-mm-root::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:18px;background:var(--lk-line-strong)}
+.lk-mindmap>ul{list-style:none;margin:18px 0 0;padding:16px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;position:relative;border-top:1px solid var(--lk-line-strong)}
+.lk-mindmap>ul>li{position:relative;background:#fff;border-radius:var(--lk-r-s);border:1px solid var(--lk-line);padding:12px 14px}
+.lk-mindmap>ul>li::before{content:"";position:absolute;left:50%;bottom:100%;width:1px;height:17px;background:var(--lk-line-strong)}
+.lk-mindmap>ul>li>b,.lk-mindmap>ul>li>span:first-child{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--lk-accent-deep);margin-bottom:8px}
+.lk-mindmap>ul>li>b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lk-accent);flex:none}
+.lk-mindmap li ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lk-mindmap li li{padding:6px 10px;border-radius:var(--lk-r-xs);background:var(--lk-canvas);color:var(--lk-ink);font-size:14px;line-height:1.45}
+@media (max-width:560px){.lk-mindmap>ul{border-top:0;padding-top:0;border-inline-start:1px solid var(--lk-line-strong);padding-inline-start:16px}.lk-mindmap>ul>li::before{left:auto;inset-inline-start:-17px;bottom:auto;top:22px;width:16px;height:1px}.lk-mm-root::after{left:18px}.lk-mm-root{margin:0}}
+
+/* Flashcards */
+.lk-flashcards{}
+.lk-flashcards .lk-ico{background:var(--lk-accent-soft);color:var(--lk-accent-deep)}
+.lk-fc-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.lk-piles{display:flex;gap:10px}
+.lk-pile{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 8px;border-radius:var(--lk-r-s);border:1px solid var(--lk-line);background:#fff;font-size:13px;font-weight:600;color:var(--lk-muted)}
+.lk-pile b{font-size:18px;color:var(--lk-ink)}
+.lk-stack{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:none;border-radius:var(--lk-r-xs);background:var(--lk-canvas);color:var(--lk-muted)}
+.lk-stack svg{width:18px;height:18px}
+.lk-pile--known{border-color:var(--lk-ok-line);background:var(--lk-ok-soft);color:var(--lk-ok)}
+.lk-pile--known .lk-stack{background:#fff;color:var(--lk-ok)}
+.lk-pile--known.is-bump{animation:lkBump .4s var(--lk-ease)}
+@keyframes lkBump{50%{transform:scale(1.08)}}
+.lk-fc-progress{flex:1 1 160px;min-width:140px}
+.lk-fc-progress span{display:block;font-size:12px;font-weight:600;color:var(--lk-muted);margin-bottom:4px}
+.lk-bar{height:8px;border-radius:var(--lk-r-pill);background:var(--lk-line-soft);overflow:hidden}
+.lk-bar>i{display:block;height:100%;width:0;border-radius:inherit;background:var(--lk-ok);transition:width .4s var(--lk-ease)}
+.lk-flashcards{overflow-x:clip}
+.lk-fc-stage{position:relative;perspective:1200px}
+/* the card that flies to a pile is a copy; the next card is already in place underneath */
+.lk-fc-ghost{position:absolute;inset:0;z-index:2;pointer-events:none;perspective:1200px}
+.lk-fc-ghost>.lk-fc-card{height:100%;transition:none}
+.lk-fc-ghost.is-out-known{animation:lkOutK .45s var(--lk-ease) forwards}
+.lk-fc-ghost.is-out-learn{animation:lkOutL .45s var(--lk-ease) forwards}
+.lk-fc-card.is-in{animation:lkCardIn .3s var(--lk-ease) backwards}
+@keyframes lkCardIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.lk-fc-card{position:relative;display:block;width:100%;min-height:220px;border:0;padding:0;background:transparent;cursor:pointer;transform-style:preserve-3d;transition:transform .5s var(--lk-ease)}
+.lk-fc-card.is-flipped{transform:rotateY(180deg)}
+.lk-fc-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;border-radius:var(--lk-r);backface-visibility:hidden;-webkit-backface-visibility:hidden;text-align:center}
+.lk-fc-front{background:#fff;border:1px solid var(--lk-line);box-shadow:var(--lk-shadow)}
+.lk-fc-back{background:var(--lk-accent-soft);border:1px solid var(--lk-accent-line);transform:rotateY(180deg)}
+.lk-fc-face small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lk-muted)}
+.lk-fc-back small{color:var(--lk-accent-deep)}
+.lk-fc-face .lk-fc-t{font-size:20px;font-weight:700;color:var(--lk-ink);line-height:1.4}
+.lk-fc-back .lk-fc-t{font-size:18px;font-weight:500}
+.lk-fc-face em{font-style:normal;font-size:13px;color:var(--lk-muted)}
+@keyframes lkOutK{to{transform:translate(40%,-10%) rotate(8deg) scale(.6);opacity:0}}
+@keyframes lkOutL{to{transform:translate(-40%,-10%) rotate(-8deg) scale(.6);opacity:0}}
+.lk-fc-actions{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin-top:14px}
+.lk-fc-actions .lk-btn{min-height:48px}
+@media (max-width:420px){.lk-fc-actions{grid-template-columns:1fr 1fr}.lk-fc-actions .lk-fc-flip{grid-column:1/-1;order:-1}}
+.lk-fc-done{text-align:center;padding:24px 12px 8px}
+.lk-fc-done[hidden]{display:none}
+.lk-cheer{position:relative;width:88px;height:88px;margin:0 auto 12px;border-radius:50%;background:var(--lk-ok);display:flex;align-items:center;justify-content:center;animation:lkPop .5s var(--lk-ease)}
+.lk-cheer svg{width:44px;height:44px;color:#fff}
+.lk-cheer i{position:absolute;width:10px;height:10px;border-radius:2px;background:var(--lk-accent);animation:lkBurst .9s var(--lk-ease) both}
+.lk-cheer i:nth-child(2){background:#ffd166;--x:-60px;--y:-30px}
+.lk-cheer i:nth-child(3){background:var(--lk-action);--x:60px;--y:-36px}
+.lk-cheer i:nth-child(4){background:var(--lk-accent);--x:-50px;--y:40px}
+.lk-cheer i:nth-child(5){background:#ffd166;--x:56px;--y:36px}
+.lk-cheer i:nth-child(6){background:var(--lk-action);--x:0;--y:-64px}
+@keyframes lkPop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes lkBurst{from{transform:none;opacity:1}to{transform:translate(var(--x,0),var(--y,0)) rotate(120deg);opacity:0}}
+.lk-fc-done h4{font-size:20px;margin-bottom:4px}
+
+/* I can ... self-check */
+.lk-ican{background:#fff}
+.lk-ican .lk-ico{background:var(--lk-ok-soft);color:var(--lk-ok)}
+.lk-ican>ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lk-ican>ul>li{padding:12px 16px;border-radius:var(--lk-r-s);border:1px solid var(--lk-line);background:var(--lk-canvas)}
+.lk-ican-t{font-size:16px;font-weight:600;color:var(--lk-ink);display:block;margin-bottom:8px}
+.lk-ican .lk-btnrow{margin-top:0}
+.lk-ican .lk-btn[aria-pressed=true].lk-yes{background:var(--lk-ok);border-color:var(--lk-ok);color:#fff}
+.lk-ican .lk-btn[aria-pressed=true].lk-notyet{background:var(--lk-tip);border-color:var(--lk-tip-line);color:var(--lk-tip-text)}
+.lk-ican>ul>li.is-yes{border-color:var(--lk-ok-line);background:var(--lk-ok-soft)}
+.lk-ican-tip{margin-top:8px;font-size:14px;color:var(--lk-tip-text);display:flex;gap:6px}
+.lk-ican-tip svg{width:16px;height:16px;flex:none;margin-top:3px}
+
+/* Finish */
+/* Finish: in scroll mode just one centred "Mark as done" button; in paged mode the footer does it */
+.lk-finish{display:flex;justify-content:center;padding:8px 0;background:none;border:0;border-radius:0;box-shadow:none}
+.lk-finish>.lk-label,.lk-finish>p{display:none}
+.lk-paged .lk-finish{display:none!important}
+
+/* "Mark as done" check: a small app dialog over a soft dim backdrop */
+.lk-dlg-back{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,25,45,.35);animation:lkFade .2s var(--lk-ease)}
+.lk-dlg{width:100%;max-width:440px;max-height:calc(100vh - 32px);overflow-y:auto;background:#fff;border-radius:var(--lk-r);box-shadow:var(--lk-shadow),0 24px 60px rgba(20,50,90,.18);padding:24px;animation:lkIn .25s var(--lk-ease)}
+.lk-dlg h2{font-size:20px;font-weight:700}
+.lk-dlg>p{margin:8px 0 0;font-size:14px;color:var(--lk-muted)}
+.lk-dlg-list{list-style:none;margin:16px 0 0;padding:0;border:1px solid var(--lk-line);border-radius:var(--lk-r-s)}
+.lk-dlg-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:8px;padding-inline-start:16px;font-size:14px;color:var(--lk-text)}
+.lk-dlg-list li+li{border-top:1px solid var(--lk-line-soft)}
+.lk-dlg-list li>span{min-width:0;flex:1 1 160px}
+.lk-dlg-list b{color:var(--lk-ink);font-weight:700}
+.lk-dlg-list .lk-btn{padding:0 10px}
+.lk-dlg-list .lk-btn svg{width:16px;height:16px}
+.lk-dlg-act{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:24px}
+@media (max-width:420px){.lk-dlg{padding:20px}.lk-dlg-act .lk-btn{flex:1 1 100%}}
+@keyframes lkFade{from{opacity:0}to{opacity:1}}
+
+/* Dirham symbol (inline svg, scales with text) */
+.lk-dirham{display:inline-block;width:.95em;height:.83em;vertical-align:-.05em;fill:currentColor;fill-rule:evenodd}
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  .lk *,.lk *::before,.lk *::after{animation:none!important;transition:none!important}
+  .lk-fc-card{transition:none}
+}
+/* ---------- print ---------- */
+@media print{.lk-partsbar,.lk-foot,.lk-q-bar,.lk-fc-actions{display:none!important}.lk-paged .lk-part[data-lk-hide]{display:block}}
+
+/* =====================================================================
+   Lesson kit add-on: simulation steps ("Clean unify").
+   Inline after lesson-kit.css: in a style block with id "lesson-kit-sim", or appended
+   to the "lesson-kit" style block by inline_kit.py. Uses the core --lk-* tokens.
+   lesson-kit-sim.js adds .lk-simpart to a part with a simulation and live
+   steps, .lk-simsteps to its "What to do" and .lk-simnotice to its
+   "What to notice".
+   ===================================================================== */
+
+/* one card family: the simulation, the steps and the ideas are the same white card */
+.lk-simpart .lk-sim{background:#fff;border:1px solid var(--lk-line);box-shadow:var(--lk-shadow)}
+.lk-simpart .lk-sim .lk-ico,
+.lk-simpart .lk-steps .lk-ico,
+.lk-simpart .lk-notice .lk-label .lk-ico{background:var(--lk-accent-soft);color:var(--lk-accent-deep)}
+.lk-simpart .lk-sim .lk-changes li{background:var(--lk-canvas)}
+.lk-simpart .lk-sim iframe{transition:height .2s var(--lk-ease)}
+.lk-simpart .lk-steps{border:1px solid var(--lk-line);border-radius:var(--lk-r);padding:20px;background:#fff;box-shadow:var(--lk-shadow)}
+@media (max-width:560px){.lk-simpart .lk-steps{padding:16px}}
+.lk-label .lk-tag.is-ok{background:var(--lk-ok-soft);color:var(--lk-ok)}
+
+/* steps that tick themselves */
+.lk-steps.lk-simsteps ol,.lk-steps.lk-simsteps ul{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.lk-steps.lk-simsteps li.lk-simstep{display:flex;gap:12px;align-items:flex-start;min-height:0;padding:12px 14px;border:1px solid var(--lk-line);border-radius:var(--lk-r-s);background:#fff;transition:background .2s,border-color .2s}
+.lk-steps.lk-simsteps li.lk-simstep::before,.lk-steps.lk-simsteps li.lk-simstep::after{content:none;display:none}
+.lk-steps.lk-simsteps li.lk-simstep.is-done{background:var(--lk-ok-soft);border-color:var(--lk-ok-line)}
+.lk-simstep-body{flex:1;min-width:0}
+.lk-simstep-text{margin:0;padding-top:2px;font-size:16px;line-height:1.5;color:var(--lk-ink)}
+.lk-simstep-status{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--lk-muted)}
+.lk-simstep-status b{color:var(--lk-ok)}
+.lk-tick{order:-1;flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--lk-line-strong);background:#fff;color:var(--lk-muted);font-size:13px;font-weight:700;transition:background .2s,border-color .2s}
+.lk-tick svg{position:absolute;width:16px;height:16px;stroke-width:3;color:#fff;opacity:0}
+.lk-simstep.is-done .lk-tick{background:var(--lk-ok);border-color:var(--lk-ok)}
+.lk-simstep.is-done .lk-tick svg{opacity:1}
+.lk-simstep.is-done .lk-tick-n{opacity:0}
+
+/* a quick-tap question inside a step: no card of its own, the step is the card */
+.lk-simstep .lk-q{border:0;border-radius:0;padding:0;background:transparent;box-shadow:none}
+.lk-simstep .lk-q-head{margin-bottom:8px}
+.lk-simstep .lk-qn{display:none}
+.lk-simstep .lk-q-prompt{padding-top:2px;font-size:16px;font-weight:400}
+.lk-simstep .lk-opts.lk-simtf{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lk-simstep .lk-opts.lk-simtf .lk-opt{min-width:0;flex-wrap:wrap;justify-content:center;font-weight:600}
+.lk-simstep .lk-opts.lk-simtf .lk-mk{white-space:normal}
+.lk-simstep .lk-opts.lk-simtf .lk-txt{flex:0 1 auto}
+.lk-simstep .lk-fb:not(:empty){margin-top:8px}
+
+/* ideas: locked until their step ticks, then "found" */
+.lk-notice.lk-simnotice ul,.lk-notice.lk-simnotice ol{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.lk-notice.lk-simnotice li.lk-idea{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--lk-line);border-radius:var(--lk-r-s);background:var(--lk-canvas);color:var(--lk-muted);font-size:14px;line-height:1.5}
+.lk-notice.lk-simnotice li.lk-idea:first-child{border-top:1px solid var(--lk-line)}
+.lk-notice.lk-simnotice li.lk-idea::before{content:none;display:none}
+.lk-idea .lk-ico{background:#fff;color:var(--lk-muted)}
+.lk-idea>span:last-child{flex:1;min-width:0;padding-top:3px}
+.lk-notice.lk-simnotice li.lk-idea.is-found{background:var(--lk-accent-soft);border-color:var(--lk-accent-line);color:var(--lk-ink);font-size:16px}
+.lk-idea.is-found .lk-ico{background:#fff;color:var(--lk-accent-deep)}
+.lk-idea.is-found>span:last-child{padding-top:2px}
+.lk-pop{animation:lkSimPop .35s var(--lk-ease) both}
+@keyframes lkSimPop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+@media (max-width:420px){.lk-steps.lk-simsteps li.lk-simstep,.lk-notice.lk-simnotice li.lk-idea{gap:10px;padding:12px}}
+
+.lk-vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+@media (prefers-reduced-motion:reduce){
+  .lk-pop{animation:none}
+  .lk-simpart .lk-sim iframe,.lk-steps.lk-simsteps li.lk-simstep,.lk-tick{transition:none}
+}
+
+</style>
+<style>
+  /* ---- demo-only controls (not part of the kit) ---- */
+  .demo-bar{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--lk-line);box-shadow:0 6px 16px -14px rgba(20,50,90,.4)}
+  .demo-in{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+  .demo-g{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .demo-g>span{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lk-muted);margin-inline-end:2px}
+  .demo-b{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--lk-line-strong);background:#fff;color:var(--lk-ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .demo-b i{width:12px;height:12px;border-radius:50%}
+  .demo-b[aria-pressed=true]{background:var(--lk-ink);border-color:var(--lk-ink);color:#fff}
+  .demo-b:focus-visible,.demo-color:focus-visible{outline:none;box-shadow:var(--lk-focus)}
+  .demo-color{width:44px;height:36px;padding:2px;border:1px solid var(--lk-line-strong);border-radius:10px;background:#fff;cursor:pointer}
+  .demo-sw{display:flex;gap:4px}.demo-sw b{width:22px;height:22px;border-radius:6px;border:1px solid rgba(0,0,0,.1)}
+  .demo-note{font-size:13px;color:var(--lk-muted)}
+  .demo-nav{display:flex;flex-wrap:wrap;gap:6px;max-width:784px;margin:12px auto 0;padding:0 32px}
+  .demo-nav a{font-size:13px;font-weight:600;color:var(--lk-action-deep);padding:6px 10px;border-radius:999px;background:var(--lk-action-soft);text-decoration:none}
+  .demo-nav a:focus-visible{outline:none;box-shadow:var(--lk-focus)}
+  @media (max-width:560px){.demo-nav{padding:0 16px}.demo-in{gap:8px 12px}}
+  /* show where flags are, so reviewers can see them work */
+  .demo-flags [data-show-if]{position:relative;outline:2px dashed #b54708;outline-offset:6px;border-radius:var(--lk-r)}
+  .demo-flags [data-show-if]::after{content:"flag: " attr(data-show-if);position:absolute;top:-16px;inset-inline-end:8px;z-index:3;padding:1px 8px;border-radius:6px;background:#b54708;color:#fff;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:none}
+  .demo-flags .lk-rule[data-show-if]::after{top:-38px}
+  .demo-h{max-width:784px;margin:40px auto 0;padding:0 32px}
+  .demo-h h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--lk-muted)}
+  .demo-h p{font-size:14px;color:var(--lk-muted)}
+</style>
+</head>
+<body class="demo-flags">
+
+<div class="demo-bar" role="region" aria-label="Preview settings">
+  <div class="demo-in">
+    <div class="demo-g" role="group" aria-label="Subject">
+      <span>Subject</span>
+      <button type="button" class="demo-b" data-subject="math"><i style="background:#7b5cf0"></i>Maths</button>
+      <button type="button" class="demo-b" data-subject="science"><i style="background:#13a07a"></i>Science</button>
+      <button type="button" class="demo-b" data-subject="english"><i style="background:#e0536b"></i>English</button>
+      <button type="button" class="demo-b" data-subject="ai"><i style="background:#2a6cea"></i>AI</button>
+      <button type="button" class="demo-b" data-subject="arabic"><i style="background:#d98e00"></i>Arabic</button>
+      <label class="lk-sr" for="demo-accent">Custom accent colour</label>
+      <input id="demo-accent" class="demo-color" type="color" value="#e53935" title="Custom accent colour">
+      <span class="demo-sw" aria-hidden="true"><b data-v="--lk-accent"></b><b data-v="--lk-accent-soft"></b><b data-v="--lk-accent-deep"></b></span>
+    </div>
+    <div class="demo-g" role="group" aria-label="Curriculum flag">
+      <span>Curriculum</span>
+      <button type="button" class="demo-b" data-cur="">None</button>
+      <button type="button" class="demo-b" data-cur="UK">UK</button>
+      <button type="button" class="demo-b" data-cur="US">US</button>
+    </div>
+    <div class="demo-g">
+      <button type="button" class="demo-b" id="demo-paged" aria-pressed="false">One part at a time</button>
+      <span class="demo-note" id="demo-status" aria-live="polite"></span>
+    </div>
+  </div>
+</div>
+
+<nav class="demo-nav" aria-label="Jump to">
+  <a href="#p-warm">1 · Warm-up</a><a href="#p-lo">2 · LO explanation</a><a href="#p-read">2b · Reading (English)</a><a href="#p-qs">Question types</a><a href="#p-real">3 · Real life</a><a href="#p-sum">4 · Summary</a>
+</nav>
+
+<main class="lk-page">
+
+<!-- =============================== FILE 1: WARM-UP ============================== -->
+<section class="lk-part" id="p-warm" data-title="Warm-up: two divers at the Corniche" data-kicker="File 1 · Warm-up and simulation" data-tag="Warm-up">
+
+  <div class="lk-scenario">
+    <p>At Abu Dhabi Corniche, a diver is swimming 3 metres <b>below</b> sea level. On the pier, Omar stands 3 metres <b>above</b> sea level. Both are 3 metres from the water's surface.</p>
+    <figure class="lk-figure">
+      <svg viewBox="0 0 640 260" role="img" aria-label="Omar on a pier 3 metres above sea level and a diver 3 metres below sea level.">
+        <rect width="640" height="130" fill="#eaf4fc"/><rect y="130" width="640" height="130" fill="#2f80c8"/>
+        <rect x="380" y="70" width="200" height="12" fill="#8a6a4a"/><rect x="560" y="82" width="10" height="120" fill="#8a6a4a"/>
+        <circle cx="470" cy="38" r="12" fill="#1d2a44"/><rect x="462" y="50" width="16" height="22" rx="6" fill="#1d2a44"/>
+        <line x1="0" x2="640" y1="130" y2="130" stroke="#fff" stroke-width="3" stroke-dasharray="10 8"/>
+        <text x="16" y="122" font-family="Inter,sans-serif" font-size="16" font-weight="700" fill="#1d2a44">0 m · sea level</text>
+        <ellipse cx="200" cy="196" rx="34" ry="12" fill="#ffd166"/><circle cx="236" cy="192" r="9" fill="#ffd166"/>
+        <text x="200" y="232" text-anchor="middle" font-family="Inter,sans-serif" font-size="16" font-weight="700" fill="#fff">−3 m</text>
+        <text x="470" y="104" text-anchor="middle" font-family="Inter,sans-serif" font-size="16" font-weight="700" fill="#1d2a44">+3 m</text>
+      </svg>
+      <figcaption>Picture not to scale. Omar is at +3 m; the diver is at −3 m.</figcaption>
+      <details><summary>Read the picture description</summary><p>A pier on the right with Omar standing 3 metres above the water. On the left, under the water, a yellow diver is 3 metres below the surface. A dashed line marks sea level as 0 metres.</p></details>
+    </figure>
+    <div class="lk-btnrow"><button class="lk-listen" data-text="At Abu Dhabi Corniche, a diver is swimming 3 metres below sea level. On the pier, Omar stands 3 metres above sea level."></button></div>
+  </div>
+
+  <!-- lk-wonder: "Think about it" without a question. A wondering, a "have a think" line, and a
+       friendly button that opens the reveal. Nothing to answer; never counted by Mark as done. -->
+  <div class="lk-wonder">
+    <p class="lk-wonder-q">Both are 3 metres from sea level… but are they really in the same place?</p>
+    <p>Have a think. Picture where each one is. There is no right or wrong here.</p>
+    <div class="lk-wonder-more" data-button="See what we’ll find out">
+      <p>They are the same distance from the water, but on <b>opposite sides</b> of it. Omar is above and the diver is below.</p>
+      <p>So we need the <b>direction</b> as well as the distance. Try the simulation below and see it for yourself.</p>
+    </div>
+  </div>
+
+  <!-- lk-opening: the same panel around one question, when the warm-up really needs one -->
+  <div class="lk-opening" data-label="Think about it · question version">
+    <div class="lk-q" data-type="mcq"><script type="application/json">{
+      "prompt": "Both are 3 metres from sea level. Are they in the same position?",
+      "options": ["Yes, because 3 is the same number for both.", "No. They are the same distance from sea level, but on opposite sides of it.", "No, because the diver is farther from sea level."],
+      "answer": 1,
+      "feedback": ["The distance is the same, but look at the direction: one is up, one is down.", "", "Check the picture: both are exactly 3 m from the surface."],
+      "explain": "Direction matters. We will use a sign to show it: +3 m and −3 m."
+    }</script></div>
+  </div>
+
+  <div class="lk-connect" data-label="Link to the lesson">
+    <p>Quantities can be the same size but point in opposite directions. Today you will learn how positive and negative numbers show this.</p>
+  </div>
+
+  <div class="lk-investigate"><p>How can we describe quantities that are on opposite sides of a reference point?</p></div>
+
+  <div class="lk-sim">
+    <ul class="lk-changes" aria-label="What you can change"><li>Diver position: −10 m to +10 m</li><li>Sea level stays at 0 m</li></ul>
+    <iframe src="_kit/sample-sim.html" title="Simulation: move the diver above and below sea level" data-height="600"></iframe>
+  </div>
+
+  <!-- Simulation steps (lesson-kit-sim): each step ticks itself when the sim reaches its data-when,
+       or when its quick-tap question is tried; each tick unlocks the idea with the same data-after. -->
+  <div class="lk-steps"><ol>
+    <li data-when="moved(pos)" data-hint="Drag the slider." data-done="The diver is at {pos} m.">Move the slider and watch the diver.</li>
+    <li data-when="pos>0; pos<0; pos=0" data-labels="a positive value; a negative value; zero" data-hint="Keep dragging the slider." data-done="You tried all three.">Try a positive value, a negative value and zero.</li>
+    <li><div class="lk-q" data-type="mcq"><script type="application/json">{"prompt":"Are −3 m and +3 m the same distance from 0?","options":["Yes","No"],"answer":0,"explain":"Both are 3 m from sea level, on opposite sides.","tryAgain":"Move the diver to −3, then to +3. Count the metres to 0 each time."}</script></div></li>
+  </ol></div>
+
+  <div class="lk-notice"><ul>
+    <li data-after="1">Positive positions are above sea level. Negative positions are below it.</li>
+    <li data-after="2">0 m is the reference point: it is neither positive nor negative.</li>
+    <li data-after="3">−3 m and +3 m are the same distance from 0, on opposite sides.</li>
+  </ul></div>
+
+  <div class="lk-key"><p>The sign shows which side of the reference point you are on. The number shows how far.</p></div>
+</section>
+
+<!-- =========================== FILE 2: ONE LO EXPLANATION ========================== -->
+<section class="lk-part" id="p-lo" data-title="Signed numbers show direction" data-kicker="File 2 · LO 1 explanation" data-tag="Learn">
+
+  <div class="lk-connect">
+    <p>In the warm-up you saw that +3 m and −3 m are the same distance from sea level. Now you will learn the rule behind it. Next you will use it for money and temperature.</p>
+    <ol class="lk-path" aria-label="Where this is in the lesson"><li>Warm-up</li><li aria-current="step">LO 1 · Direction</li><li>LO 2 · Real contexts</li><li>LO 3 · Zero</li><li>Practice</li></ol>
+  </div>
+
+  <div class="lk-goal"><p>I can explain how positive and negative numbers describe opposite directions.</p></div>
+
+  <div class="lk-vocab"><dl>
+    <div><dt>Reference point</dt><dd>The starting point we measure from, such as sea level or 0°C.</dd></div>
+    <div><dt>Positive number</dt><dd>A number greater than zero, such as \(+5\).</dd></div>
+    <div><dt>Negative number</dt><dd>A number less than zero, such as \(-5\).</dd></div>
+  </dl></div>
+
+  <div class="lk-concept">
+    <h3>Same distance, opposite sides</h3>
+    <p>Positive and negative numbers describe quantities on opposite sides of a reference point. An elevation of \(+20\) m is above sea level, and \(-20\) m is below it.</p>
+    <p class="lk-eg">−5 °C is 5 degrees below zero.</p>
+  </div>
+
+  <figure class="lk-figure">
+    <div class="lk-numline" data-min="-6" data-max="6" data-marks="-4:−4 m,4:+4 m" aria-label="Number line from −6 to 6 with −4 and +4 marked, the same distance from 0."></div>
+    <figcaption>−4 and +4 are both 4 steps from 0, on opposite sides.</figcaption>
+  </figure>
+
+  <div class="lk-rule">
+    <p>Positive (+) means above, or one chosen direction. Negative (−) means below, or the opposite direction.</p>
+    <p>The number tells you how far from the reference point.</p>
+  </div>
+
+  <div class="lk-rule" data-show-if="curriculum=US" data-label="Rule · US wording">
+    <p>On a vertical number line, values <b>above</b> zero are positive. Your textbook calls the distance from zero the <b>absolute value</b>, written \(|-4| = 4\).</p>
+  </div>
+
+  <div class="lk-example">
+    <p class="lk-ex-task">A diver is 12 m below sea level and a bird is 8 m above it. Write both positions as signed numbers.</p>
+    <ol class="lk-ex-steps">
+      <li>Sea level is the reference point: 0 m.</li>
+      <li>Above sea level is positive, so the bird is at \(+8\) m.</li>
+      <li>Below sea level is negative, so the diver is at \(-12\) m.</li>
+      <li class="lk-ex-answer">Diver \(= -12\) m, bird \(= +8\) m.</li>
+    </ol>
+  </div>
+
+  <div class="lk-mistake">
+    <ul class="lk-mis"><li>
+      <p class="lk-wrong"><b>Mistake</b>Thinking −6 °C is warmer than +2 °C because 6 is bigger than 2.</p>
+      <p class="lk-fix"><b>Instead</b>Look at the sign first. Below zero is always colder than above zero.</p>
+    </li></ul>
+  </div>
+
+  <div class="lk-remember"><p>Always write the unit with the number: °C for temperature, m for height, <svg class="lk-dirham" viewBox="0 0 1000 870" role="img" aria-label="dirhams"><path d="M89 1 104 22 114 44 124 79 126 94 127 95 127 101 128 102 129 127 130 128 130 303 129 304 41 304 40 303 30 301 23 297 21 297 12 291 2 281 0 282 1 318 7 339 18 359 33 375 42 381 60 389 70 389 71 390 129 390 130 391 130 477 129 478 37 478 21 471 10 463 0 454 1 492 2 493 2 497 4 501 5 507 13 525 23 539 32 548 50 559 67 564 129 565 130 566 130 753 129 754 128 772 127 773 126 784 125 785 125 789 124 790 124 794 123 795 120 810 113 830 104 848 95 861 88 869 383 869 384 868 447 868 448 867 459 867 460 866 472 866 473 865 482 865 483 864 491 864 492 863 501 863 502 862 509 862 510 861 533 858 534 857 548 855 557 852 561 852 562 851 581 847 585 845 588 845 592 843 595 843 616 836 619 834 624 833 644 824 646 824 672 811 674 809 695 798 731 772 745 760 767 738 788 713 814 673 828 645 828 643 832 636 833 631 837 624 847 594 847 591 853 573 853 569 855 565 857 564 943 564 944 565 960 565 978 571 990 580 997 587 999 587 998 550 997 549 997 545 995 541 995 538 987 519 980 508 971 498 956 487 934 478 869 478 868 477 868 392 869 391 961 391 970 394 980 399 990 406 999 415 999 386 998 385 998 377 997 376 995 364 987 345 979 333 966 320 954 312 943 307 930 306 929 305 855 304 853 302 851 290 847 280 847 277 841 259 839 256 838 251 829 231 829 229 815 201 800 176 784 154 769 136 740 107 718 89 698 75 695 74 675 61 645 46 643 46 636 42 634 42 614 33 593 26 590 26 586 24 583 24 579 22 572 21 560 17 556 17 555 16 543 14 538 12 534 12 533 11 529 11 528 10 510 8 509 7 503 7 502 6 495 6 494 5 467 3 466 2 454 2 453 1 425 1 424 0 94 0 93 1ZM706 565 706 572 705 573 704 582 701 591 701 595 687 642 685 645 681 657 677 664 677 666 661 696 643 722 633 734 613 754 593 770 573 783 550 795 548 795 536 801 528 803 525 805 510 810 507 810 490 815 486 815 485 816 481 816 480 817 476 817 470 819 465 819 464 820 459 820 458 821 446 822 445 823 436 823 435 824 426 824 425 825 396 825 395 826 261 826 260 825 260 566 261 565 621 565 622 564 705 564ZM260 392 261 391 715 391 717 395 717 473 715 478 261 478 260 477ZM260 44 261 43 421 43 422 44 436 44 437 45 446 45 447 46 456 46 457 47 472 48 473 49 477 49 478 50 482 50 483 51 487 51 492 53 496 53 497 54 508 56 536 65 555 74 557 74 576 84 593 95 606 105 632 130 649 151 663 172 679 204 679 206 682 211 685 221 687 224 694 245 694 248 697 255 697 258 701 271 701 275 703 280 705 294 707 299 707 303 706 304 261 304 260 303Z"/></svg> for money.</p></div>
+
+  <div class="lk-practice">
+    <p>Choose an answer. You will get help straight away.</p>
+
+    <div class="lk-q" data-type="mcq"><script type="application/json">{
+      "prompt": "A submarine is 25 m below sea level. Which number shows its position?",
+      "options": ["\\(+25\\) m", "\\(-25\\) m", "0 m", "25"],
+      "answer": 1,
+      "hint": "Below sea level is negative.",
+      "feedback": ["\\(+25\\) gives the distance but points up, not down.", "", "0 m is sea level itself.", "You need a sign to show the direction."],
+      "steps": ["Sea level is 0 m.", "Below sea level means negative.", "\\(-25\\) m"]
+    }</script></div>
+
+    <div class="lk-q" data-type="numberline"><script type="application/json">{
+      "prompt": "Place −3 on the number line.",
+      "note": "Tap or drag on the line. You can also use the arrow keys.",
+      "min": -6, "max": 6, "step": 1, "answer": -3,
+      "hint": "Negative numbers are to the left of 0.",
+      "explain": "−3 is 3 steps to the left of 0."
+    }</script></div>
+
+    <div class="lk-q" data-type="tf"><script type="application/json">{
+      "prompt": "True or false: \\(+15\\) m and \\(-15\\) m are the same distance from sea level.",
+      "answer": true,
+      "explain": "Both are 15 m from 0 m. One is above, one is below.",
+      "feedbackWrong": "Look at the numbers without the signs. What do you notice?"
+    }</script></div>
+
+    <div class="lk-q" data-type="fill"><script type="application/json">{
+      "prompt": "Complete the sentence.",
+      "text": "The {{0}} shows the direction and the {{1}} shows the distance from zero.",
+      "answers": ["sign", "number"],
+      "bank": ["sign", "number", "unit"],
+      "hint": "Which part is + or −?"
+    }</script></div>
+
+    <div class="lk-q" data-type="mcq" data-show-if="curriculum=UK"><script type="application/json">{
+      "prompt": "UK curriculum only: which is the lowest temperature?",
+      "options": ["−1 °C", "−8 °C", "0 °C", "+3 °C"],
+      "answer": 1,
+      "explain": "−8 °C is the farthest below zero."
+    }</script></div>
+  </div>
+
+  <div class="lk-practice" data-show-if="curriculum=UK" data-label="Your turn · 2 extra questions">
+    <p>Your curriculum adds <b>2 extra questions</b> here. Finish them before you move on.</p>
+    <div class="lk-q" data-type="match"><script type="application/json">{
+      "prompt": "Match each situation to its signed number.",
+      "pairs": [["A deposit of 40", "\\(+40\\)"], ["A withdrawal of 40", "\\(-40\\)"], ["10 m below sea level", "\\(-10\\)"], ["10 °C above zero", "\\(+10\\)"]],
+      "explain": "Money in and going up are positive. Money out and going down are negative."
+    }</script></div>
+    <div class="lk-q" data-type="order"><script type="application/json">{
+      "prompt": "Put these numbers in order, smallest first.",
+      "items": ["\\(-2.5\\)", "\\(-1\\)", "\\(0\\)", "\\(1.5\\)"],
+      "from": "Smallest", "to": "Greatest", "separator": "<",
+      "hint": "Numbers get smaller as you move left on the number line.",
+      "steps": ["Mark 0 on a number line.", "Negative numbers go left; −2.5 is farther left than −1.", "\\(-2.5 < -1 < 0 < 1.5\\)"]
+    }</script></div>
+  </div>
+
+  <div class="lk-practice" data-show-if="curriculum=US" data-label="Your turn · 1 extra question">
+    <p>Your curriculum adds <b>1 extra question</b> on absolute value.</p>
+    <div class="lk-q" data-type="sort"><script type="application/json">{
+      "prompt": "Sort the numbers by their absolute value.",
+      "groups": ["Absolute value 3", "Absolute value 5"],
+      "items": [{"text": "\\(-3\\)", "group": 0}, {"text": "\\(+3\\)", "group": 0}, {"text": "\\(-5\\)", "group": 1}, {"text": "\\(5\\)", "group": 1}],
+      "explain": "Absolute value is the distance from 0, so the sign does not matter."
+    }</script></div>
+  </div>
+
+  <div class="lk-support">
+    <p>Need more help? Try this one with a picture in your head: a lift going up and down from the ground floor.</p>
+    <div class="lk-q" data-type="mcq"><script type="application/json">{
+      "prompt": "The ground floor is 0. The car park is 2 floors below. Which number is the car park?",
+      "options": ["\\(+2\\)", "\\(-2\\)", "\\(0\\)"],
+      "answer": 1,
+      "hint": "Below the ground floor is like below sea level.",
+      "steps": ["Ground floor is the reference point: 0.", "Below it is negative.", "\\(-2\\)"]
+    }</script></div>
+  </div>
+
+  <div class="lk-stretch">
+    <p>Ready for more? Choose every statement that is true.</p>
+    <div class="lk-q" data-type="multi"><script type="application/json">{
+      "prompt": "Which statements are true?",
+      "options": ["\\(-0.5\\) is less than \\(0\\)", "\\(-7 > -2\\)", "\\(-\\tfrac{3}{5} < -0.58\\)", "Zero is positive"],
+      "answer": [0, 2],
+      "hint": "Turn the fraction into a decimal: \\(-\\tfrac{3}{5} = -0.6\\).",
+      "explain": "−0.5 is left of 0, and −0.6 is left of −0.58. Zero is neither positive nor negative."
+    }</script></div>
+  </div>
+</section>
+
+<!-- ======================== READING (ENGLISH-STYLE LO) ======================== -->
+<section class="lk-part" id="p-read" data-title="Decode the picture" data-kicker="File 2 · LO explanation with a reading text" data-tag="Reading">
+  <div class="lk-goal"><p>I can explain what a figure of speech means in its sentence, using clues nearby.</p></div>
+  <div class="lk-split">
+    <div class="lk-reading">
+      <h3>A Morning at the Creek</h3>
+      <ol>
+        <li>At dawn in Dubai, <mark>the creek was a mirror</mark>, and the dhows slept quietly beside the old wall.</li>
+        <li>By noon, the souq was <mark>a beehive of noise and colour</mark>. Rashid was <mark>as busy as a bee</mark> before the Eid party.</li>
+      </ol>
+    </div>
+    <div class="lk-practice" data-label="Your turn">
+      <div class="lk-q" data-type="mcq"><script type="application/json">{
+        "prompt": "“The souq was a beehive of noise and colour.” What does this tell us?",
+        "options": ["The souq was full of bees.", "The souq was crowded and very busy.", "The souq sold honey."],
+        "answer": 1,
+        "hint": "Think about what a beehive is like, not what is inside it.",
+        "explain": "A beehive is busy and full of movement, so the souq was crowded and lively."
+      }</script></div>
+      <div class="lk-q" data-type="fill"><script type="application/json">{
+        "prompt": "Complete the sentence.",
+        "text": "To take a breather means to {{0}} for a short time.",
+        "answers": ["rest"], "bank": ["run away", "rest", "sing"]
+      }</script></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== ALL QUESTION TYPES ======================== -->
+<section class="lk-part" id="p-qs" data-title="Every question type" data-kicker="Reference · interactive questions" data-tag="Questions">
+  <div class="lk-practice" data-label="Question types" data-show="all">  <!-- data-show="all": no optional questions here -->
+    <p>Every question gives instant help and lets you try again. There are no open text boxes.</p>
+    <div class="lk-q" data-type="sort"><script type="application/json">{
+      "prompt": "Sort the word pairs.",
+      "groups": ["Mean the same", "Mean the opposite"],
+      "items": [{"text": "big / large", "group": 0}, {"text": "hot / cold", "group": 1}, {"text": "quick / fast", "group": 0}, {"text": "ancient / modern", "group": 1}]
+    }</script></div>
+    <div class="lk-q" data-type="order"><script type="application/json">{
+      "prompt": "Put the events in the order they happened, oldest first.",
+      "items": ["Bottom rock layer forms", "Middle layer forms", "Volcanic ash falls", "Top layer forms"],
+      "from": "Oldest", "to": "Newest",
+      "hint": "In undisturbed layers, the lowest is the oldest."
+    }</script></div>
+    <div class="lk-q" data-type="match"><script type="application/json">{
+      "prompt": "Match each figure of speech to an example.",
+      "pairs": [["Simile", "as bright as a lantern"], ["Metaphor", "the city was a jewel"], ["Personification", "the leaves waved goodbye"]]
+    }</script></div>
+    <div class="lk-q" data-type="fill"><script type="application/json">{
+      "prompt": "Choose the words that fit.",
+      "text": "“Chatted” sounds {{0}}, but “gossiped” sounds {{1}}.",
+      "answers": ["friendly", "unkind"], "bank": ["friendly", "unkind", "loud"]
+    }</script></div>
+  </div>
+  <div class="lk-reflect">
+    <div class="lk-q" data-type="reflect"><script type="application/json">{
+      "prompt": "Which question type did you enjoy most?",
+      "options": ["Sorting cards", "Putting things in order", "Matching pairs"],
+      "feedback": ["Sorting helps you see groups.", "Ordering helps you see patterns.", "Matching helps you link ideas."]
+    }</script></div>
+  </div>
+</section>
+
+<!-- =============================== FILE 3: REAL LIFE ============================== -->
+<section class="lk-part" id="p-real" data-title="A day of exploring Abu Dhabi" data-kicker="File 3 · Real life" data-tag="Real life">
+  <div class="lk-context">
+    <figure class="lk-figure">
+      <svg viewBox="0 0 640 200" role="img" aria-label="Abu Dhabi skyline above the sea.">
+        <rect width="640" height="120" fill="#eaf4fc"/><rect y="120" width="640" height="80" fill="#2f80c8"/>
+        <g fill="#9fb3c8"><rect x="60" y="50" width="40" height="70"/><rect x="110" y="30" width="30" height="90"/><rect x="150" y="60" width="50" height="60"/><rect x="420" y="40" width="36" height="80"/><rect x="466" y="20" width="26" height="100"/><rect x="500" y="56" width="60" height="64"/></g>
+        <line x1="0" x2="640" y1="120" y2="120" stroke="#fff" stroke-width="3" stroke-dasharray="10 8"/>
+      </svg>
+    </figure>
+    <span class="lk-place"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/></svg>Abu Dhabi, UAE</span>
+    <h3>Planning the trip</h3>
+    <p>Your class visits an observation tower, an underwater tunnel and a cold-storage room. Use signed numbers to describe each place.</p>
+    <div class="lk-table"><table>
+      <thead><tr><th>Situation</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Observation point above sea level</td><td class="lk-num">+18 m</td></tr>
+        <tr><td>Underwater tunnel</td><td class="lk-num">−6 m</td></tr>
+        <tr><td>Cold-storage room</td><td class="lk-num">−4.5 °C</td></tr>
+        <tr><td>Starting budget</td><td class="lk-num">+150 <svg class="lk-dirham" viewBox="0 0 1000 870" role="img" aria-label="dirhams"><path d="M89 1 104 22 114 44 124 79 126 94 127 95 127 101 128 102 129 127 130 128 130 303 129 304 41 304 40 303 30 301 23 297 21 297 12 291 2 281 0 282 1 318 7 339 18 359 33 375 42 381 60 389 70 389 71 390 129 390 130 391 130 477 129 478 37 478 21 471 10 463 0 454 1 492 2 493 2 497 4 501 5 507 13 525 23 539 32 548 50 559 67 564 129 565 130 566 130 753 129 754 128 772 127 773 126 784 125 785 125 789 124 790 124 794 123 795 120 810 113 830 104 848 95 861 88 869 383 869 384 868 447 868 448 867 459 867 460 866 472 866 473 865 482 865 483 864 491 864 492 863 501 863 502 862 509 862 510 861 533 858 534 857 548 855 557 852 561 852 562 851 581 847 585 845 588 845 592 843 595 843 616 836 619 834 624 833 644 824 646 824 672 811 674 809 695 798 731 772 745 760 767 738 788 713 814 673 828 645 828 643 832 636 833 631 837 624 847 594 847 591 853 573 853 569 855 565 857 564 943 564 944 565 960 565 978 571 990 580 997 587 999 587 998 550 997 549 997 545 995 541 995 538 987 519 980 508 971 498 956 487 934 478 869 478 868 477 868 392 869 391 961 391 970 394 980 399 990 406 999 415 999 386 998 385 998 377 997 376 995 364 987 345 979 333 966 320 954 312 943 307 930 306 929 305 855 304 853 302 851 290 847 280 847 277 841 259 839 256 838 251 829 231 829 229 815 201 800 176 784 154 769 136 740 107 718 89 698 75 695 74 675 61 645 46 643 46 636 42 634 42 614 33 593 26 590 26 586 24 583 24 579 22 572 21 560 17 556 17 555 16 543 14 538 12 534 12 533 11 529 11 528 10 510 8 509 7 503 7 502 6 495 6 494 5 467 3 466 2 454 2 453 1 425 1 424 0 94 0 93 1ZM706 565 706 572 705 573 704 582 701 591 701 595 687 642 685 645 681 657 677 664 677 666 661 696 643 722 633 734 613 754 593 770 573 783 550 795 548 795 536 801 528 803 525 805 510 810 507 810 490 815 486 815 485 816 481 816 480 817 476 817 470 819 465 819 464 820 459 820 458 821 446 822 445 823 436 823 435 824 426 824 425 825 396 825 395 826 261 826 260 825 260 566 261 565 621 565 622 564 705 564ZM260 392 261 391 715 391 717 395 717 473 715 478 261 478 260 477ZM260 44 261 43 421 43 422 44 436 44 437 45 446 45 447 46 456 46 457 47 472 48 473 49 477 49 478 50 482 50 483 51 487 51 492 53 496 53 497 54 508 56 536 65 555 74 557 74 576 84 593 95 606 105 632 130 649 151 663 172 679 204 679 206 682 211 685 221 687 224 694 245 694 248 697 255 697 258 701 271 701 275 703 280 705 294 707 299 707 303 706 304 261 304 260 303Z"/></svg></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="lk-practice" data-label="The task">
+    <div class="lk-q" data-type="order"><script type="application/json">{
+      "prompt": "Put the places in order from lowest to highest.",
+      "items": ["Underwater tunnel (−6 m)", "Beach (0 m)", "Observation point (+18 m)"],
+      "from": "Lowest", "to": "Highest"
+    }</script></div>
+    <div class="lk-q" data-type="mcq"><script type="application/json">{
+      "prompt": "Inside the cold-storage room it is −4.5 °C. Outside it is +27.5 °C. Which is true?",
+      "options": ["The room is warmer.", "Outside is warmer.", "They are the same."],
+      "answer": 1,
+      "steps": ["−4.5 °C is below zero.", "+27.5 °C is above zero.", "Outside is warmer."]
+    }</script></div>
+  </div>
+
+  <div class="lk-reflect">
+    <div class="lk-q" data-type="reflect"><script type="application/json">{
+      "prompt": "Where else might you see negative numbers?",
+      "options": ["A lift going below the ground floor", "A freezer temperature", "A bank account that is overdrawn"],
+      "feedback": ["Yes! Car parks are often on floors −1 and −2.", "Yes! Freezers are about −18 °C.", "Yes! Spending more than you have makes the balance negative."]
+    }</script></div>
+  </div>
+</section>
+
+<!-- =============================== FILE 4: SUMMARY ============================== -->
+<section class="lk-part" id="p-sum" data-title="Summary" data-kicker="File 4 · Summary" data-tag="Summary">
+
+  <div class="lk-keyrules">
+    <h3>Signs and zero</h3>
+    <div class="lk-rules">
+      <div class="lk-krule"><b>Positive numbers (+)</b><p>Above zero, increases, credits.</p></div>
+      <div class="lk-krule"><b>Negative numbers (−)</b><p>Below zero, decreases, debits.</p></div>
+      <div class="lk-krule"><b>Zero (0)</b><p>Neither positive nor negative. It is the reference point.</p></div>
+    </div>
+    <h3>Ordering and comparing</h3>
+    <div class="lk-rules">
+      <div class="lk-krule"><b>Number line</b><p>Numbers increase to the right.</p><p class="lk-eg">\(-7 < -2 < 3\)</p></div>
+      <div class="lk-krule"><b>Comparing negatives</b><p>The one closer to zero is greater.</p><p class="lk-eg">\(-2 > -7\)</p></div>
+      <div class="lk-krule" data-show-if="curriculum=US"><b>Absolute value</b><p>The distance from zero.</p><p class="lk-eg">\(|-4| = 4\)</p></div>
+    </div>
+  </div>
+
+  <div class="lk-mindmap">
+    <p class="lk-mm-root">Positive and negative numbers</p>
+    <ul>
+      <li><b>Meaning</b><ul><li>+ above zero or increase</li><li>− below zero or decrease</li><li>Opposites: same distance from 0</li></ul></li>
+      <li><b>Real life</b><ul><li>Temperature: above or below 0 °C</li><li>Elevation: above or below sea level</li><li>Money: credits +, debits −</li></ul></li>
+      <li><b>Zero</b><ul><li>Neither positive nor negative</li><li>Meaning depends on the context</li></ul></li>
+      <li><b>Comparing</b><ul><li>Left is smaller, right is greater</li><li>\(=\ \neq\ <\ >\ \leq\ \geq\)</li></ul></li>
+    </ul>
+  </div>
+
+  <div class="lk-mistake" data-label="Common mistakes">
+    <ul class="lk-mis">
+      <li><p class="lk-wrong"><b>Mistake</b>\(-9 > -4\) because 9 is bigger than 4.</p><p class="lk-fix"><b>Instead</b>\(-9 < -4\), because \(-9\) is farther left.</p></li>
+      <li><p class="lk-wrong"><b>Mistake</b>0 °C means there is no temperature.</p><p class="lk-fix"><b>Instead</b>0 °C is a real temperature: the point where water freezes.</p></li>
+    </ul>
+  </div>
+
+  <div class="lk-practice" data-label="Examples to try" data-icon="pencil">
+    <div class="lk-q" data-type="mcq"><script type="application/json">{
+      "prompt": "Two bank accounts have balances of −80 and −120. Which balance is greater?",
+      "options": ["\\((-80) = (-120)\\)", "\\((-120) > (-80)\\)", "\\((-80) > (-120)\\)"],
+      "answer": 2,
+      "steps": ["Both balances are negative.", "−80 is closer to zero than −120.", "\\((-80) > (-120)\\)"]
+    }</script></div>
+  </div>
+
+  <div class="lk-flashcards"><script type="application/json">{
+    "cards": [
+      {"front": "What do positive and negative signs show?", "back": "Positive: above zero or an increase. Negative: below zero or a decrease."},
+      {"front": "What are opposite numbers?", "back": "Two numbers the same distance from zero on opposite sides, like \\(5\\) and \\(-5\\)."},
+      {"front": "Which is greater, \\(-2\\) or \\(-7\\)?", "back": "\\(-2 > -7\\): it is farther right on the number line."},
+      {"front": "What does 0 m elevation mean?", "back": "Sea level, the reference point."},
+      {"front": "What is the absolute value of \\(-4\\)?", "back": "4, its distance from zero.", "showIf": "curriculum=US"}
+    ]
+  }</script></div>
+
+  <details class="lk-reveal">
+    <summary><span class="lk-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.1 12.3a1 1 0 0 1 0-.7 10.8 10.8 0 0 1 19.8 0 1 1 0 0 1 0 .7 10.8 10.8 0 0 1-19.8 0"/><circle cx="12" cy="12" r="3"/></svg></span>Big question: why do we need negative numbers? Think first, then show.</summary>
+    <div><p>Because many quantities go in two directions from a starting point: up and down, in and out, hotter and colder. The sign tells us which way.</p></div>
+  </details>
+
+  <div class="lk-ican">
+    <ul>
+      <li data-review="Look again at File 2, LO 1: the rule and the worked example.">I can explain how positive and negative numbers show opposite directions.</li>
+      <li data-review="Look again at File 3: the table of places.">I can use signed numbers for temperature, height and money.</li>
+      <li data-review="Look again at the number line in LO 1.">I can order numbers on a number line.</li>
+      <li data-show-if="curriculum=US" data-review="Look again at the US rule box in LO 1.">I can find the absolute value of a number.</li>
+    </ul>
+  </div>
+
+  <div class="lk-finish"><p>When you have worked through every part, tap the button. The app will remember that you finished this page.</p></div>
+</section>
+</main>
+
+<script>
+  /* demo controls: everything goes through the public LessonKit.configure() */
+  (function () {
+    var state = { subject: 'math', accent: '', curriculum: '' };
+    function paint() {
+      document.querySelectorAll('[data-subject]').forEach(function (b) { b.setAttribute('aria-pressed', String(!state.accent && b.getAttribute('data-subject') === state.subject)); });
+      document.querySelectorAll('[data-cur]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cur') === state.curriculum)); });
+      var cs = getComputedStyle(document.documentElement);
+      document.querySelectorAll('.demo-sw b').forEach(function (s) { s.style.background = cs.getPropertyValue(s.getAttribute('data-v')); s.title = s.getAttribute('data-v') + ' ' + cs.getPropertyValue(s.getAttribute('data-v')).trim(); });
+      document.getElementById('demo-status').textContent = state.curriculum ? 'Showing everyone + ' + state.curriculum + ' content' : 'Showing content for everyone';
+    }
+    function go(patch) { Object.assign(state, patch); window.LessonKit.configure(state); paint(); }
+    document.addEventListener('DOMContentLoaded', function () {
+      var u = new URLSearchParams(location.search);
+      state.subject = u.get('subject') || 'math'; state.accent = u.get('accent') || ''; state.curriculum = u.get('curriculum') || '';
+      document.querySelectorAll('[data-subject]').forEach(function (b) { b.addEventListener('click', function () { go({ subject: b.getAttribute('data-subject'), accent: '' }); }); });
+      document.querySelectorAll('[data-cur]').forEach(function (b) { b.addEventListener('click', function () { go({ curriculum: b.getAttribute('data-cur') }); }); });
+      document.getElementById('demo-accent').addEventListener('input', function (e) { go({ accent: e.target.value }); });
+      var pg = document.getElementById('demo-paged');
+      pg.addEventListener('click', function () { var on = pg.getAttribute('aria-pressed') !== 'true'; pg.setAttribute('aria-pressed', String(on)); document.querySelector('.demo-nav').hidden = on; window.LessonKit.configure({ paged: on }); });
+      setTimeout(paint, 0);
+    });
+  })();
+</script>
+<script id="lesson-kit">
+/* =====================================================================
+   Lesson kit (lk-) : shared behaviour for lesson content pages.
+   Inline in every lesson HTML inside <script id="lesson-kit">, at the
+   end of <body>. It runs on DOMContentLoaded, after the deferred KaTeX
+   scripts. Public API: window.LessonKit (see KIT.md).
+   - Palette: ?subject=math|science|english|ai|arabic, ?accent=%23hex
+   - Flags:   data-show-if="curriculum=UK" (any key=value from the URL
+              or from postMessage {type:'lesson-config', ...})
+   - Progress: posts {type:'lesson-progress', file, done} to the parent.
+   Never grades: no scores, marks or points anywhere.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var LK = window.LessonKit = window.LessonKit || {};
+  var SUBJECTS = { math: 1, science: 1, english: 1, ai: 1, arabic: 1 };
+  var ALIASES = { maths: 'math', mathematics: 'math', sci: 'science', eng: 'english', ar: 'arabic', 'ai-fluency': 'ai' };
+  var config = {};
+
+  /* ---------- text (English now; Arabic can be added here later) ---------- */
+  var T = {
+    connect: 'How this fits the lesson', goal: 'Your goal', scenario: 'Scenario', opening: 'Think about it',
+    investigate: 'Question to investigate', sim: 'Try the simulation', steps: 'What to do', notice: 'What to notice',
+    concept: 'Concept', rule: 'Rule', vocab: 'Key words', example: 'Worked example', practice: 'Your turn',
+    mistake: 'Watch out', remember: 'Remember', key: 'Key idea', support: 'Extra help', stretch: 'Challenge',
+    reading: 'Read', context: 'Real life', reflect: 'Think back', keyrules: 'Key rules', mindmap: 'Mind map',
+    flashcards: 'Flashcards', ican: 'I can …', finish: 'All done?', wonder: 'Think about it',
+    wonderBtn: 'See what we’ll find out',
+    /* "Your turn": the first 2 questions show; the rest are optional, behind a quiet button */
+    morePrompt: 'Want more practice?', moreN: function (n) { return n === 1 ? '1 more question' : n + ' more questions'; }, optional: 'Optional',
+    /* the keyword on each part pill ("1 Learn", "2 Example" …) */
+    tags: { learn: 'Learn', example: 'Example', practice: 'Your turn', sim: 'Try it', stretch: 'Challenge', support: 'Extra help',
+      reflect: 'Think back', story: 'Story', keyrules: 'Key rules', mindmap: 'Mind map', flashcards: 'Flashcards', ican: 'Self-check' },
+    check: 'Check', tryAgain: 'Try again', hint: 'Hint', showHow: 'Show me how', seeHow: 'How to get there',
+    nextStep: 'Next step', allSteps: 'Show all steps', step: 'Step', answer: 'Answer',
+    seeHowLink: 'See how', showAnswer: 'Show the answer',
+    /* the same words as the app's practice cards */
+    right: ['Nice work!'],
+    notYet: ['Not quite, try again'],
+    thanks: 'Thanks for sharing.',
+    rightMark: 'Correct', wrongMark: 'Not this one',
+    setDone: 'You finished this set. Well done!',
+    questions: function (n) { return n === 1 ? '1 question' : n + ' questions'; },
+    done: function (a, b) { return a + ' of ' + b + ' done'; },
+    fillAll: 'Fill every gap first.', placeAll: 'Place every card first.', pairAll: 'Match every item first.',
+    tapWord: 'Words to use', tapItem: 'Cards to place', empty: 'All placed',
+    trueW: 'True', falseW: 'False', yes: 'I can do this', notYet2: 'Not yet',
+    icanAll: 'You checked every goal. Anything you chose “Not yet” for is a good place to look again.',
+    fcFront: 'Question', fcBack: 'Answer', fcTap: 'Tap to flip', fcFlip: 'Flip', fcKnow: 'I know it', fcLearn: 'Still learning',
+    fcToLearn: 'Still learning', fcKnown: 'Known', fcProgress: function (a, b) { return a + ' of ' + b + ' cards known'; },
+    fcAll: function (n) { return 'You know all ' + n + ' cards!'; }, fcAllSub: 'Brilliant. Come back any time for a quick go.',
+    fcAgain: 'Practise again', fcOf: function (a, b) { return 'Card ' + a + ' of ' + b; },
+    back: 'Back', nextPart: 'Next part', finish: 'Mark as done', finished: 'Marked as done', part: 'Part', partOf: function (a, b) { return 'Part ' + a + ' of ' + b; },
+    finishBtn: 'Mark as done', finishDone: 'Great work! You can move on.',
+    askTitle: 'Mark this as done?', askLead: 'A few questions are still waiting for you. You can go back to them, or mark this as done now.',
+    askLeft: function (n) { return 'still has ' + (n === 1 ? '1 question' : n + ' questions'); }, askUnopened: 'has not been opened yet',
+    askGo: function (p) { return 'Go to ' + p; }, askBack: 'Go back', askAnyway: 'Mark as done anyway', thisPage: 'This page',
+    toTry: function (n) { return n === 1 ? '1 question to try' : n + ' questions to try'; },
+    listen: 'Listen', stop: 'Stop', close: 'Close', enlarge: 'Enlarge picture',
+    value: 'Your answer', nlHelp: 'Drag or tap the line, or use the arrow keys.', nlFirst: 'Move the point to your answer first.'
+  };
+  LK.text = T;
+
+  /* ---------- icons: the app's set (Lucide drawings, viewBox 24, stroke 2,
+     round caps and joins, no fill). One library for the app and the kit. ---------- */
+  /* 1. Copied exactly from the app's icon map (P in the app's index.html). */
+  var I = {
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    ccheck: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    plus: '<path d="M5 12h14M12 5v14"/>',
+    arrow: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+    cl: '<path d="m15 18-6-6 6-6"/>', cr: '<path d="m9 18 6-6-6-6"/>', cd: '<path d="m6 9 6 6 6-6"/>',
+    book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+    bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/>',
+    flag: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.3 2.6a4 4 0 0 0 4.3-1.1.5.5 0 0 1 .4-.1.5.5 0 0 1 .4.5v9.7a1 1 0 0 1-.4.8A6 6 0 0 1 16 15c-3 0-5-2-7.3-2.6A4 4 0 0 0 4 13.6"/>',
+    pin: '<path d="M12 17v5M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.8l-1.8-.9A2 2 0 0 1 15 10.8V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+    target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    play: '<path d="M6 4.5v15a1 1 0 0 0 1.5.9l12.5-7.5a1 1 0 0 0 0-1.7L7.5 3.6A1 1 0 0 0 6 4.5z"/>',
+    mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
+    star: '<path d="M11.5 2.3a.5.5 0 0 1 1 0l2.3 4.7a2.1 2.1 0 0 0 1.6 1.2l5.2.7a.5.5 0 0 1 .3.9l-3.8 3.7a2.1 2.1 0 0 0-.6 1.8l.9 5.2a.5.5 0 0 1-.8.5l-4.6-2.4a2.1 2.1 0 0 0-2 0L6.4 21a.5.5 0 0 1-.8-.5l.9-5.2a2.1 2.1 0 0 0-.6-1.8L2.2 9.8a.5.5 0 0 1 .3-.9l5.1-.8A2.1 2.1 0 0 0 9.2 7z"/>',
+    lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    pen: '<path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7.4 18.6l-4.2 1.2 1.2-4.2z"/>',
+    spark: '<path d="M9.9 15.5A2 2 0 0 0 8.5 14l-6.1-1.6a.5.5 0 0 1 0-1L8.5 10A2 2 0 0 0 9.9 8.5l1.6-6.1a.5.5 0 0 1 1 0L14 8.5a2 2 0 0 0 1.5 1.4l6.1 1.6a.5.5 0 0 1 0 1L15.5 14a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0z"/>',
+    vol: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+    msgs: '<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>',
+    /* 2. Not in the app's map: current Lucide drawings, same markup style. */
+    arrowL: '<path d="m12 19-7-7 7-7M19 12H5"/>',                                                 /* arrow-left */
+    place: '<path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>', /* map-pin */
+    map: '<path d="M14.1 5.6a2 2 0 0 0 1.8 0l3.7-1.9A1 1 0 0 1 21 4.6v12.8a1 1 0 0 1-.6.9l-4.5 2.3a2 2 0 0 1-1.8 0l-4.2-2.1a2 2 0 0 0-1.8 0l-3.7 1.8A1 1 0 0 1 3 19.4V6.6a1 1 0 0 1 .6-.9l4.5-2.3a2 2 0 0 1 1.8 0z"/><path d="M15 5.8v15M9 3.2v15"/>',
+    sliders: '<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>', /* sliders-horizontal */
+    eye: '<path d="M2.1 12.3a1 1 0 0 1 0-.7 10.8 10.8 0 0 1 19.8 0 1 1 0 0 1 0 .7 10.8 10.8 0 0 1-19.8 0"/><circle cx="12" cy="12" r="3"/>',
+    scale: '<path d="m16 16 3-8 3 8c-.9.7-1.9 1-3 1s-2.1-.3-3-1zM2 16l3-8 3 8c-.9.7-1.9 1-3 1s-2.1-.3-3-1zM7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+    type: '<path d="M12 4v16M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2M9 20h6"/>',
+    alert: '<path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/>', /* triangle-alert */
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+    bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+    key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4M21 2l-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
+    buoy: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.9 4.9 4.3 4.3M14.8 9.2l4.3-4.3M14.8 14.8l4.3 4.3M9.2 14.8l-4.3 4.3"/>', /* life-buoy */
+    rocket: '<path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1zM12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2zM9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/>',
+    file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/>', /* file-text */
+    cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/>',
+    rules: '<path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/>',                     /* list-checks */
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>', /* share-2 */
+    layers: '<path d="M12.8 2.2a2 2 0 0 0-1.7 0L2.6 6.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.7 0l8.6-3.9a1 1 0 0 0 0-1.8z"/><path d="M2 12a1 1 0 0 0 .6.9l8.6 3.9a2 2 0 0 0 1.7 0l8.6-3.9A1 1 0 0 0 22 12M2 17a1 1 0 0 0 .6.9l8.6 3.9a2 2 0 0 0 1.7 0l8.6-3.9A1 1 0 0 0 22 17"/>',
+    retry: '<path d="M3 12a9 9 0 1 0 9-9 9.8 9.8 0 0 0-6.7 2.7L3 8"/><path d="M3 3v5h5"/>',      /* rotate-ccw */
+    shuffle: '<path d="m18 14 4 4-4 4M18 2l4 4-4 4"/><path d="M2 18h2a4 4 0 0 0 3.3-1.7l5.4-8.6a4 4 0 0 1 3.3-1.7H22M2 6h2a4 4 0 0 1 3.6 2.2M22 18h-6a4 4 0 0 1-3.3-1.8l-.4-.4"/>',
+    flip: '<path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/>', /* repeat */
+    link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+    list: '<path d="M10 12h11M10 18h11M10 6h11M4 10h2M4 6h1v4M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>', /* list-ordered */
+    chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>', /* message-circle-question */
+    edit: '<path d="M21 10.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.5"/><path d="m9 11 3 3L22 4"/>' /* square-check-big */
+  };
+  /* 3. Kit names that point at an app name (explicit, so the two never drift). */
+  var ICON_ALIAS = {
+    arrowR: 'arrow', pencil: 'pen', checkc: 'ccheck', sound: 'vol', listen: 'vol',
+    'map-pin': 'place', hint: 'bulb', close: 'x', question: 'help'
+  };
+  function icon(name, size) {
+    var d = I[ICON_ALIAS[name] || name] || '';
+    return '<svg' + (size ? ' width="' + size + '" height="' + size + '"' : '') + ' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + '</svg>';
+  }
+  LK.icon = icon;
+  LK.icons = I; LK.iconAlias = ICON_ALIAS;
+
+  /* which component gets which label and icon */
+  var COMPONENTS = {
+    'lk-connect': ['connect', 'link'], 'lk-scenario': ['scenario', 'map'], 'lk-opening': ['opening', 'chat'], 'lk-wonder': ['wonder', 'chat'],
+    'lk-investigate': ['investigate', 'search'], 'lk-sim': ['sim', 'sliders'], 'lk-steps': ['steps', 'list'],
+    'lk-notice': ['notice', 'eye'], 'lk-concept': ['concept', 'book'], 'lk-rule': ['rule', 'scale'],
+    'lk-vocab': ['vocab', 'type'], 'lk-example': ['example', 'pencil'], 'lk-practice': ['practice', 'edit'],
+    'lk-mistake': ['mistake', 'alert'], 'lk-remember': ['remember', 'bookmark'], 'lk-key': ['key', 'key'],
+    'lk-support': ['support', 'buoy'], 'lk-stretch': ['stretch', 'rocket'], 'lk-reading': ['reading', 'file'],
+    'lk-context': ['context', 'place'], 'lk-reflect': ['reflect', 'cloud'], 'lk-keyrules': ['keyrules', 'rules'],
+    'lk-mindmap': ['mindmap', 'share'], 'lk-flashcards': ['flashcards', 'layers'], 'lk-ican': ['ican', 'checkc'],
+    'lk-finish': ['finish', 'flag']
+  };
+
+  /* ---------- helpers ---------- */
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function norm(s) { return String(s == null ? '' : s).trim().toLowerCase(); }
+  function visible(e) { return !e.closest('[data-lk-off]'); }
+  function readJSON(host) {
+    var s = host.querySelector(':scope > script[type="application/json"]');
+    if (!s) return {};
+    try { return JSON.parse(s.textContent); } catch (err) { console.warn('[lesson-kit] bad JSON in', host, err); return {}; }
+  }
+  function math(root) {
+    root = root || document.body;
+    if (window.renderMathInElement) {
+      try {
+        window.renderMathInElement(root, {
+          delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }],
+          throwOnError: false, ignoredClasses: ['lk-nomath']
+        });
+      } catch (e) { /* keep the raw text */ }
+    }
+  }
+  LK.math = math;
+
+  /* ---------- palette ---------- */
+  function hexToRgb(h) {
+    h = String(h || '').trim().replace(/^#/, '');
+    if (h.length === 3) h = h.replace(/(.)/g, '$1$1');
+    if (!/^[0-9a-f]{6}$/i.test(h)) return null;
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function rgbToHex(c) { return '#' + c.map(function (v) { v = Math.round(Math.max(0, Math.min(255, v))); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
+  function lum(c) { var a = c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; }
+  function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  /* one accent in, four tokens out; deep keeps 4.5:1 on white and on soft */
+  function derive(hex) {
+    var c = hexToRgb(hex); if (!c) return null;
+    var white = [255, 255, 255], ink = [20, 28, 46];
+    var soft = mix(c, white, 0.88), line = mix(c, white, 0.6), deep = c, i = 0;
+    while ((contrast(deep, white) < 4.6 || contrast(deep, soft) < 4.5) && i++ < 40) deep = mix(deep, ink, 0.06);
+    return { accent: rgbToHex(c), soft: rgbToHex(soft), line: rgbToHex(line), deep: rgbToHex(deep) };
+  }
+  LK.derive = derive;
+
+  function applyPalette() {
+    var root = document.documentElement;
+    var s = ALIASES[norm(config.subject)] || norm(config.subject);
+    if (SUBJECTS[s]) root.setAttribute('data-lk-subject', s); else root.removeAttribute('data-lk-subject');
+    var p = config.accent ? derive(config.accent) : null;
+    ['accent', 'accent-soft', 'accent-line', 'accent-deep'].forEach(function (k) { root.style.removeProperty('--lk-' + k); });
+    if (p) {
+      root.style.setProperty('--lk-accent', p.accent); root.style.setProperty('--lk-accent-soft', p.soft);
+      root.style.setProperty('--lk-accent-line', p.line); root.style.setProperty('--lk-accent-deep', p.deep);
+    }
+    if (config.dir === 'rtl' || config.dir === 'ltr') root.setAttribute('dir', config.dir);
+  }
+
+  /* ---------- flags: data-show-if="key=a,b; other=c" (all clauses must pass) ---------- */
+  function passes(cond) {
+    return String(cond).split(';').every(function (clause) {
+      clause = clause.trim(); if (!clause) return true;
+      var neg = clause.indexOf('!=') > -1, parts = clause.split(neg ? '!=' : '=');
+      var key = norm(parts[0]), want = String(parts[1] || '').split(',').map(norm).filter(Boolean);
+      var have = norm(config[key]);
+      var hit = !!have && want.indexOf(have) > -1;
+      return neg ? !hit : hit;
+    });
+  }
+  LK.passes = passes;
+  function applyFlags() {
+    $all('[data-show-if]').forEach(function (e) {
+      if (passes(e.getAttribute('data-show-if'))) e.removeAttribute('data-lk-off'); else e.setAttribute('data-lk-off', '');
+    });
+  }
+
+  /* ---------- labels ---------- */
+  function addLabels(root) {
+    Object.keys(COMPONENTS).forEach(function (cls) {
+      $all('.' + cls, root).forEach(function (box) {
+        if (box.lkLabelled || box.getAttribute('data-label') === 'none') return;
+        box.lkLabelled = true;
+        box.classList.add('lk-box');
+        var def = COMPONENTS[cls], text = box.getAttribute('data-label') || T[def[0]];
+        var lab = el('div', 'lk-label', '<span class="lk-ico">' + icon(box.getAttribute('data-icon') || def[1]) + '</span><span>' + text + '</span>');
+        if (cls === 'lk-practice') lab.appendChild(el('span', 'lk-tag'));
+        if (cls === 'lk-context' && box.firstElementChild && box.firstElementChild.classList.contains('lk-figure')) box.insertBefore(lab, box.firstElementChild.nextSibling);
+        else box.insertBefore(lab, box.firstChild);
+      });
+    });
+    $all('.lk-goal', root).forEach(function (g) {
+      if (g.lkLabelled) return; g.lkLabelled = true; g.classList.add('lk-box');
+      var body = el('div'); while (g.firstChild) body.appendChild(g.firstChild);
+      body.insertBefore(el('span', 'lk-goal-k', g.getAttribute('data-label') || T.goal), body.firstChild);
+      g.appendChild(el('span', 'lk-goal-ico', icon('target'))); g.appendChild(body);
+    });
+  }
+
+  /* ---------- parts and paging ---------- */
+  var pager = { on: false, i: 0, parts: [], seen: {} };
+  function partTitle(p) { var h = p.querySelector('.lk-part-head h2'); return p.getAttribute('data-title') || (h ? h.textContent : ''); }
+  /* the keyword on a part pill: data-tag wins; else the kicker's word after "·" (Example,
+     Practice → Your turn, Simulation → Try it, Reflection → Think back, Step N); else the
+     part's main block decides (sim → Try it, example → Example, questions → Your turn …) */
+  var KICK = { example: 'example', examples: 'example', practice: 'practice', 'your turn': 'practice', simulation: 'sim', sim: 'sim',
+    reflection: 'reflect', 'think back': 'reflect', challenge: 'stretch', stretch: 'stretch', 'extra help': 'support', support: 'support', concept: 'learn', learn: 'learn' };
+  function partTag(p) {
+    var t = (p.getAttribute('data-tag') || '').trim(); if (t) return t === 'none' ? '' : t;
+    var k = (p.getAttribute('data-kicker') || '').split('·'), word = k.length > 1 ? k[k.length - 1].trim() : k[0].trim(), key = norm(word);
+    if (KICK[key]) return T.tags[KICK[key]];
+    if (/^step\s*\d+$/.test(key)) return word;
+    if (k.length > 1 && word) return word;
+    function has(sel) { return $all(sel, p).some(visible); }
+    var qs = $all('.lk-q', p).filter(function (q) { return visible(q) && !q.closest('.lk-support, .lk-stretch, .lk-reflect'); });
+    if (has('.lk-sim')) return T.tags.sim;
+    if (has('.lk-example')) return T.tags.example;
+    if (has('.lk-practice') || qs.length > 1) return T.tags.practice;
+    if (has('.lk-flashcards')) return T.tags.flashcards;
+    if (has('.lk-ican')) return T.tags.ican;
+    if (has('.lk-keyrules')) return T.tags.keyrules;
+    if (has('.lk-mindmap')) return T.tags.mindmap;
+    if (has('.lk-concept, .lk-rule, .lk-vocab, .lk-goal')) return T.tags.learn;
+    if (has('.lk-reflect')) return T.tags.reflect;
+    if (has('.lk-stretch')) return T.tags.stretch;
+    if (has('.lk-support')) return T.tags.support;
+    if (has('.lk-scenario, .lk-context, .lk-wonder, .lk-opening')) return T.tags.story;
+    return '';
+  }
+  LK.partTag = partTag;
+  function setupParts() {
+    $all('.lk-part').forEach(function (p, i) {
+      /* the app's Explain / Save-to-notes toolbar works inside section.part[data-part] */
+      p.classList.add('part'); if (!p.hasAttribute('data-part')) p.setAttribute('data-part', 'p' + i);
+      if (p.querySelector(':scope > .lk-part-head') || !p.getAttribute('data-title')) return;
+      var head = el('header', 'lk-part-head');
+      if (p.getAttribute('data-kicker')) head.appendChild(el('span', 'lk-crumb', p.getAttribute('data-kicker')));
+      head.appendChild(el('h2', null, p.getAttribute('data-title')));
+      p.insertBefore(head, p.firstChild);
+    });
+  }
+  function buildPager() {
+    var page = document.querySelector('.lk-page'); if (!page) return;
+    var bar = page.querySelector(':scope > .lk-partsbar'), foot = page.querySelector(':scope > .lk-foot');
+    if (!bar) { bar = el('nav', 'lk-partsbar'); bar.setAttribute('aria-label', 'Parts'); page.insertBefore(bar, page.firstChild); }
+    if (!foot) { foot = el('div', 'lk-foot'); page.appendChild(foot); }
+    pager.parts = $all('.lk-part', page).filter(visible);
+    if (pager.i >= pager.parts.length) pager.i = 0;
+    bar.innerHTML = '';
+    pager.parts.forEach(function (p, i) {
+      /* "1 Learn": the number in a small circle (a check once done), the keyword as the label */
+      var tag = partTag(p);
+      var b = el('button', 'lk-partbtn', '<span class="lk-pn" aria-hidden="true"><span>' + (i + 1) + '</span></span><span class="lk-pt">' + (tag || T.part + ' ' + (i + 1)) + '</span>'); b.type = 'button';
+      b.lkTag = tag; b.title = partTitle(p); b.setAttribute('aria-label', partLabel(i, p));
+      b.addEventListener('click', function () { goPart(i); });
+      bar.appendChild(b);
+    });
+    foot.innerHTML = '<button type="button" class="lk-btn lk-back">' + icon('arrowL') + '<span>' + T.back + '</span></button>' +
+      '<div class="lk-foot-info" aria-live="polite"></div>' +
+      '<button type="button" class="lk-btn lk-btn--primary lk-next"><span>' + T.nextPart + '</span>' + icon('arrowR') + '</button>';
+    foot.querySelector('.lk-back').addEventListener('click', function () { goPart(pager.i - 1); });
+    foot.querySelector('.lk-next').addEventListener('click', function () {
+      if (pager.i < pager.parts.length - 1) goPart(pager.i + 1); else askFinish(this);
+    });
+    renderPager(false);
+  }
+  function renderPager(scroll) {
+    var page = document.querySelector('.lk-page'); if (!page) return;
+    var on = pager.on, n = pager.parts.length;
+    document.body.classList.toggle('lk-paged', on);
+    $all('.lk-part', page).forEach(function (p) { p.removeAttribute('data-lk-hide'); });
+    if (!on || !n) return;
+    pager.parts.forEach(function (p, i) { if (i !== pager.i) p.setAttribute('data-lk-hide', ''); });
+    pager.seen[pager.i] = true;
+    updatePills();
+    /* on a narrow screen the pills scroll: keep the current one in view */
+    var pbar = page.querySelector(':scope > .lk-partsbar'), cb = pbar && pbar.children[pager.i];
+    if (cb && pbar.scrollWidth > pbar.clientWidth && getComputedStyle(pbar).direction !== 'rtl') pbar.scrollLeft = Math.max(0, cb.offsetLeft - (pbar.clientWidth - cb.offsetWidth) / 2);
+    var foot = page.querySelector('.lk-foot');
+    foot.querySelector('.lk-back').disabled = pager.i === 0;
+    var cp = pager.parts[pager.i], ct = partTag(cp), title = partTitle(cp);
+    foot.querySelector('.lk-foot-info').innerHTML = '<b>' + T.partOf(pager.i + 1, n) + (ct ? ' · ' + ct : '') + '</b>' + (title && norm(title) !== norm(ct) ? ' · ' + title : '');
+    var next = foot.querySelector('.lk-next'), last = pager.i === n - 1;
+    next.className = 'lk-btn lk-next ' + (last ? 'lk-btn--success' : 'lk-btn--primary');
+    next.innerHTML = last ? icon('check') + '<span>' + (finished ? T.finished : T.finish) + '</span>' : '<span>' + T.nextPart + '</span>' + icon('arrowR');
+    if (scroll) window.scrollTo({ top: 0, behavior: 'auto' });
+    post({ type: 'lesson-progress', file: fileName(), part: pager.i + 1, parts: n, done: finished });
+    lmsStore();
+  }
+  function goPart(i) { if (i < 0 || i >= pager.parts.length) return; pager.i = i; renderPager(true); var h = pager.parts[i].querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+  LK.setPaged = function (on) { pager.on = !!on; buildPager(); };
+  LK.goPart = goPart;
+
+  /* ---------- progress to the parent app (progress only, never a score) ---------- */
+  var finished = false;
+  function fileName() { var m = document.querySelector('meta[name="lk-file"]'); return (m && m.content) || config.file || decodeURIComponent(location.pathname.split('/').pop() || 'lesson'); }
+  function post(msg) { try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, '*'); } catch (e) { /* ignore */ } }
+  function finish() {
+    finished = true;
+    post({ type: 'lesson-progress', file: fileName(), done: true });
+    post({ type: 'lms:go_next' }); lmsStore();
+    $all('.lk-finish').forEach(function (f) {
+      f.classList.add('is-done');
+      var b = f.querySelector('.lk-finish-btn'); if (b) { b.disabled = true; b.innerHTML = icon('check') + '<span>' + T.finished + '</span>'; }
+      var p = f.querySelector('.lk-finish-msg'); if (p) p.textContent = T.finishDone;
+    });
+    if (pager.on) renderPager(false);
+    document.dispatchEvent(new CustomEvent('lk-finished'));
+  }
+  LK.finish = finish;
+  function setupFinish(root) {
+    $all('.lk-finish', root).forEach(function (f) {
+      if (f.lkReady) return; f.lkReady = true;
+      var msg = el('p', 'lk-finish-msg'); msg.setAttribute('aria-live', 'polite');
+      var b = el('button', 'lk-btn lk-btn--success lk-finish-btn', icon('check') + '<span>' + T.finishBtn + '</span>'); b.type = 'button';
+      b.addEventListener('click', function () { askFinish(b); });
+      f.appendChild(msg); f.appendChild(b);
+    });
+  }
+
+  /* ---------- "Mark as done" check: open questions per part (never a score) ----------
+     A question counts until it is tried: answered right, or checked wrong twice, or
+     "Show me how" opened, or "Show the answer" tapped (a reflect question: any choice).
+     Questions hidden by a flag, the optional Extra help / Challenge blocks, and the optional
+     questions after the first 2 of a "Your turn" set (.lk-q-opt) are never counted. */
+  function counted(q) { return visible(q) && !q.classList.contains('lk-q-opt') && !q.closest('.lk-support, .lk-stretch, details:not([open])'); }
+  function tried(q) { return q.classList.contains('is-done') || (q.lkTries || 0) >= 2 || !!q.lkHow; }
+  function openIn(scope) { return $all('.lk-q', scope).filter(function (q) { return counted(q) && !tried(q); }); }
+  function partList() {
+    if (pager.on && pager.parts.length) return pager.parts;
+    var ps = $all('.lk-part').filter(visible);
+    return ps.length ? ps : [document.querySelector('.lk-page') || document.body];
+  }
+  function openQuestions() {
+    return partList().map(function (p, i) {
+      return { part: i + 1, title: p.classList.contains('lk-part') ? partTitle(p) : '', open: openIn(p).length, opened: !pager.on || !!pager.seen[i] };
+    });
+  }
+  LK.openQuestions = openQuestions;
+
+  /* part pills: green check once a seen part has nothing left to try; an amber dot if it has */
+  function partLabel(i, p) { var t = partTag(p); return T.partOf(i + 1, pager.parts.length) + (t ? ' · ' + t : '') + ': ' + partTitle(p); }
+  function updatePills() {
+    if (!pager.on) return;
+    $all('.lk-page > .lk-partsbar .lk-partbtn').forEach(function (b, i) {
+      var p = pager.parts[i]; if (!p) return;
+      var cur = i === pager.i, left = openIn(p).length, passed = !!pager.seen[i] && !cur;
+      var done = passed && !left, todo = passed && left > 0;
+      if (cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      b.classList.toggle('is-seen', done); b.classList.toggle('is-todo', todo);
+      var pn = b.querySelector('.lk-pn'), mark = pn.querySelector('svg'), dot = pn.querySelector('.lk-todo');
+      if (done && !mark) pn.insertAdjacentHTML('beforeend', icon('check', 13)); else if (!done && mark) mark.remove();
+      if (todo && !dot) pn.insertAdjacentHTML('beforeend', '<i class="lk-todo"></i>'); else if (!todo && dot) dot.remove();
+      b.setAttribute('aria-label', partLabel(i, p) + (todo ? ', ' + T.toTry(left) : ''));
+    });
+  }
+  document.addEventListener('lk-q-done', updatePills);
+  document.addEventListener('lk-q-tried', updatePills);
+
+  /* the gentle check: finish at once if nothing is left, otherwise a small dialog that
+     lists the parts with questions waiting; the student can still mark it as done */
+  var dlg = null;
+  function reduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function askFinish(opener) {
+    if (finished) { finish(); return; }
+    if (pager.on) pager.seen[pager.i] = true;
+    var rows = openQuestions().filter(function (r) { return r.open > 0; });
+    if (!rows.length) { finish(); return; }
+    var parts = partList(), hasParts = parts[0] && parts[0].classList.contains('lk-part');
+    var back = el('div', 'lk-dlg-back'), box = el('div', 'lk-dlg');
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'lk-dlg-t'); box.setAttribute('aria-describedby', 'lk-dlg-d');
+    box.innerHTML = '<h2 id="lk-dlg-t">' + T.askTitle + '</h2><p id="lk-dlg-d">' + T.askLead + '</p><ul class="lk-dlg-list"></ul>' +
+      '<div class="lk-dlg-act"><button type="button" class="lk-btn lk-dlg-no">' + T.askBack + '</button>' +
+      '<button type="button" class="lk-btn lk-btn--success lk-dlg-yes">' + icon('check') + '<span>' + T.askAnyway + '</span></button></div>';
+    var list = box.querySelector('.lk-dlg-list');
+    rows.forEach(function (r) {
+      var name = hasParts ? T.part + ' ' + r.part : T.thisPage;
+      var li = el('li', null, '<span><b>' + name + '</b> ' + (r.opened ? T.askLeft(r.open) : T.askUnopened) + '</span>');
+      var go = el('button', 'lk-btn lk-btn--small lk-btn--quiet', '<span>' + T.askGo(name) + '</span>' + icon('arrowR')); go.type = 'button';
+      go.addEventListener('click', function () {
+        close(false);
+        if (pager.on) { goPart(r.part - 1); return; }
+        var q = openIn(parts[r.part - 1])[0] || parts[r.part - 1];
+        q.setAttribute('tabindex', '-1'); q.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }); q.focus({ preventScroll: true });
+      });
+      li.appendChild(go); list.appendChild(li);
+    });
+    back.appendChild(box); document.body.appendChild(back);
+    var page = document.querySelector('.lk-page'); if (page) page.inert = true;
+    dlg = back;
+    function close(refocus) {
+      if (!back.parentNode) return;
+      back.remove(); dlg = null; if (page) page.inert = false; document.removeEventListener('keydown', key, true);
+      if (refocus && opener && opener.focus) opener.focus();
+    }
+    function key(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
+      if (e.key !== 'Tab') return;
+      var fs = $all('button', box), x = fs.indexOf(document.activeElement); e.preventDefault();
+      fs[(x + (e.shiftKey ? -1 : 1) + fs.length) % fs.length].focus();
+    }
+    document.addEventListener('keydown', key, true);
+    back.addEventListener('click', function (e) { if (e.target === back) close(true); });
+    box.querySelector('.lk-dlg-no').addEventListener('click', function () { close(true); });
+    box.querySelector('.lk-dlg-yes').addEventListener('click', function () { close(false); finish(); if (opener && opener.focus && !opener.disabled) opener.focus(); });
+    box.querySelector('.lk-dlg-no').focus();
+  }
+  LK.askFinish = function () { askFinish(document.activeElement); };
+
+  /* ---------- worked example: one step at a time ---------- */
+  function stepper(list, opts) {
+    var items = $all(':scope > li', list);
+    items.forEach(function (li, i) {
+      var ans = li.classList.contains('lk-ex-answer');
+      li.setAttribute('data-n', String(i + 1));
+      if (!li.querySelector(':scope > .lk-step-k')) {
+        var inner = el('div'); while (li.firstChild) inner.appendChild(li.firstChild);
+        li.appendChild(el('span', 'lk-step-k', ans ? T.answer : T.step + ' ' + (i + 1))); li.appendChild(inner);
+      }
+    });
+    if (opts && opts.all) return;
+    var shown = 1, bar = el('div', 'lk-ex-bar');
+    var next = el('button', 'lk-btn lk-btn--primary lk-btn--small', '<span>' + T.nextStep + '</span>' + icon('arrowR'));
+    var all = el('button', 'lk-btn lk-btn--small', T.allSteps), count = el('span', 'lk-ex-count');
+    next.type = all.type = 'button';
+    bar.appendChild(next); bar.appendChild(all); bar.appendChild(count);
+    list.parentNode.insertBefore(bar, list.nextSibling);
+    function show(n, focus) {
+      shown = Math.min(n, items.length);
+      items.forEach(function (li, i) { var was = li.hidden; li.hidden = i >= shown; if (was && !li.hidden) { li.classList.add('is-new'); if (focus) { li.setAttribute('tabindex', '-1'); li.focus({ preventScroll: false }); } } });
+      count.textContent = T.step + ' ' + shown + ' / ' + items.length;
+      var end = shown >= items.length; next.hidden = end; all.hidden = end;
+    }
+    next.addEventListener('click', function () { show(shown + 1, true); });
+    all.addEventListener('click', function () { show(items.length); });
+    show(1);
+  }
+  function setupExamples(root) {
+    $all('.lk-example .lk-ex-steps', root).forEach(function (ol) { if (ol.lkReady) return; ol.lkReady = true; stepper(ol, { all: ol.hasAttribute('data-all') }); });
+  }
+
+  /* ---------- number line drawing (shared by the diagram and the question) ---------- */
+  function nlGeom(min, max, w) { var pad = 28; return { x: function (v) { return pad + (v - min) / (max - min) * (w - 2 * pad); }, v: function (x) { return min + (x - pad) / (w - 2 * pad) * (max - min); } }; }
+  function fmt(v) { v = Math.round(v * 1000) / 1000; return v < 0 ? '−' + Math.abs(v) : String(v); }
+  function numberLineSVG(o) {
+    var w = 640, h = o.h || 74, g = nlGeom(o.min, o.max, w), y = 30, s = '', ly = y + (o.labelGap || 26);
+    s += '<line class="lk-nl-axis" x1="10" x2="' + (w - 10) + '" y1="' + y + '" y2="' + y + '"/>';
+    s += '<path class="lk-nl-axis" d="M' + (w - 18) + ' ' + (y - 6) + 'L' + (w - 8) + ' ' + y + 'L' + (w - 18) + ' ' + (y + 6) + 'M18 ' + (y - 6) + 'L8 ' + y + 'L18 ' + (y + 6) + '" fill="none"/>';
+    var step = o.tick || 1, every = o.labelEvery || 1, k = 0;
+    for (var v = o.min; v <= o.max + 1e-9; v += step, k++) {
+      var x = g.x(v).toFixed(1); s += '<line class="lk-nl-tick" x1="' + x + '" x2="' + x + '" y1="' + (y - 7) + '" y2="' + (y + 7) + '"/>';
+      if (k % every === 0) s += '<text class="lk-nl-lab' + (Math.abs(v) < 1e-9 ? ' lk-nl-zero' : '') + '" x="' + x + '" y="' + ly + '">' + fmt(v) + '</text>';
+    }
+    (o.marks || []).forEach(function (m) {
+      var mx = g.x(m.v).toFixed(1);
+      s += '<circle class="lk-nl-dot" cx="' + mx + '" cy="' + y + '" r="7"/><text class="lk-nl-mark" x="' + mx + '" y="' + (y - 14) + '">' + (m.label || fmt(m.v)) + '</text>';
+    });
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + (o.alt || ('Number line from ' + fmt(o.min) + ' to ' + fmt(o.max))) + '">' + s + '</svg>';
+  }
+  function setupNumberLines(root) {
+    $all('.lk-numline', root).forEach(function (d) {
+      if (d.lkReady) return; d.lkReady = true;
+      var marks = (d.getAttribute('data-marks') || '').split(',').filter(function (x) { return x.trim() !== ''; }).map(function (x) { var p = x.split(':'); return { v: parseFloat(p[0]), label: p[1] }; });
+      d.innerHTML = numberLineSVG({ min: +d.getAttribute('data-min'), max: +d.getAttribute('data-max'), tick: +(d.getAttribute('data-tick') || 1), labelEvery: +(d.getAttribute('data-label-every') || 1), marks: marks, alt: d.getAttribute('aria-label') });
+    });
+  }
+
+  /* ================= QUESTIONS ================= */
+  var Q = {};          // renderers by type
+  LK.questionTypes = Q;
+  var dragging = null; // chip being dragged (mouse only; taps work everywhere)
+
+  var hintN = 0;
+  function setupQuestion(host) {
+    if (host.lkReady) return; host.lkReady = true;
+    var data = readJSON(host), type = (host.getAttribute('data-type') || data.type || 'mcq').toLowerCase();
+    host.classList.add('lk-q'); host.lkData = data;
+    var head = el('div', 'lk-q-head', '<span class="lk-qn" aria-hidden="true">?</span><div class="lk-q-prompt"></div>');
+    head.querySelector('.lk-q-prompt').innerHTML = (data.prompt || '') + (data.note ? '<small>' + data.note + '</small>' : '');
+    var body = el('div', 'lk-q-body'), bar = el('div', 'lk-q-bar'), fb = el('div', 'lk-fb');
+    fb.setAttribute('role', 'status'); fb.setAttribute('aria-live', 'polite');
+    host.appendChild(head); host.appendChild(body); host.appendChild(bar); host.appendChild(fb);
+    var q = {
+      host: host, data: data, body: body, bar: bar, fb: fb, tries: 0,
+      right: function (extra) { done(q, extra); },
+      /* tries are never reset (not even by "Try again"); two wrong checks count as "tried" for Mark as done */
+      wrong: function (msg) {
+        q.tries++; host.lkTries = q.tries; say(fb, 'try', pick(T.notYet), msg || data.tryAgain || '');
+        /* with worked steps: "Show me how" after any wrong check; after two, the steps open by themselves (never the Answer) */
+        if (hasSteps(q)) { if (q.tries >= 2) { if (q.showHint) q.showHint(); openHow(q, Infinity, false); } else howBtn(q); }
+        else if (q.tries >= 2) offerHow(q);
+        host.dispatchEvent(new CustomEvent('lk-q-tried', { bubbles: true }));
+      },
+      info: function (msg) { say(fb, 'info', T.thanks, msg); markDone(q); }
+    };
+    if (data.hint) {
+      /* a quiet "Hint" button beside Check; it opens the app's soft yellow hint panel */
+      var hid = 'lk-hint-' + (++hintN), hint = el('div', 'lk-q-hint', icon('bulb') + '<div><b>' + T.hint + '</b><div>' + data.hint + '</div></div>');
+      hint.id = hid; hint.hidden = true; hint.setAttribute('role', 'note');
+      var hb = el('button', 'lk-btn lk-btn--small lk-hintbtn', icon('bulb') + '<span>' + T.hint + '</span>'); hb.type = 'button';
+      hb.setAttribute('aria-expanded', 'false'); hb.setAttribute('aria-controls', hid);
+      function setHint(on) {
+        if (on && hint.hidden) { hint.classList.remove('is-new'); void hint.offsetWidth; hint.classList.add('is-new'); math(hint); }
+        hint.hidden = !on; hb.setAttribute('aria-expanded', String(on));
+      }
+      hb.addEventListener('click', function () { setHint(hint.hidden); });
+      bar.appendChild(hb); host.insertBefore(hint, fb); q.showHint = function () { setHint(true); };
+    }
+    (Q[type] || Q.mcq)(q);
+    host.setAttribute('role', 'group');
+    host.setAttribute('aria-label', head.querySelector('.lk-q-prompt').textContent.slice(0, 120));
+  }
+  LK.setupQuestion = setupQuestion;
+
+  function say(fb, kind, title, msg) {
+    fb.className = 'lk-fb is-' + kind;
+    fb.innerHTML = '<b>' + title + '</b>' + (msg ? '<div>' + msg + '</div>' : '');
+    math(fb);
+  }
+  /* ---------- worked steps ("How to get there") ----------
+     A wrong check offers "Show me how": it opens the panel with Step 1 only, and the options
+     stay answerable. "Next step" shows the next one. The Answer step waits until the student
+     answers right, or taps "Show the answer" (offered once every other step is showing).
+     Two wrong checks open every step except the Answer. A right answer without the panel
+     open folds the steps into a closed "See how" toggle. */
+  var solN = 0;
+  function hasSteps(q) { return !!(q.data.steps && q.data.steps.length) && !q.data.any; }
+  function markTried(q) {
+    if (q.host.lkHow) return; q.host.lkHow = true;
+    q.host.dispatchEvent(new CustomEvent('lk-q-tried', { bubbles: true }));
+  }
+  function solution(q) {
+    if (q.sol) return q.sol;
+    var d = q.data, ansI = d.lastIsAnswer !== false ? d.steps.length - 1 : -1;
+    var box = el('div', 'lk-solution', '<span class="lk-step-k">' + T.seeHow + '</span>');
+    box.id = 'lk-sol-' + (++solN); box.hidden = true;
+    var ol = el('ol', 'lk-ex-steps'); ol.setAttribute('aria-live', 'polite');
+    d.steps.forEach(function (s, i) { var li = el('li', null, s); if (i === ansI) li.className = 'lk-ex-answer'; ol.appendChild(li); });
+    box.appendChild(ol); stepper(ol, { all: true });
+    var items = $all(':scope > li', ol), work = ansI < 0 ? items.length : ansI, shown = 0, ansOn = false;
+    items.forEach(function (li) { li.hidden = true; });
+    var bar = el('div', 'lk-ex-bar lk-sol-bar');
+    var next = el('button', 'lk-btn lk-btn--small', '<span>' + T.nextStep + '</span>' + icon('arrowR'));
+    var ans = el('button', 'lk-btn lk-btn--small lk-btn--quiet', icon('eye') + '<span>' + T.showAnswer + '</span>');
+    next.type = ans.type = 'button'; bar.appendChild(next); bar.appendChild(ans); box.appendChild(bar);
+    q.host.appendChild(box); math(box);
+    function set(n, withAns, focus) {
+      var first = null; shown = Math.max(0, Math.min(n, work)); ansOn = withAns;
+      items.forEach(function (li, i) {
+        var on = i === ansI ? withAns : i < shown;
+        if (on && li.hidden) { li.classList.remove('is-new'); void li.offsetWidth; li.classList.add('is-new'); if (!first) first = li; }
+        li.hidden = !on;
+      });
+      next.hidden = shown >= work; ans.hidden = ansI < 0 || ansOn || shown < work; bar.hidden = next.hidden && ans.hidden;
+      if (focus) {
+        var to = first || (!ans.hidden ? ans : null);
+        if (to) { if (to === first) to.setAttribute('tabindex', '-1'); to.focus({ preventScroll: true }); to.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'nearest' }); }
+      }
+    }
+    next.addEventListener('click', function () { set(shown + 1, false, true); });
+    ans.addEventListener('click', function () { set(work, true, true); markTried(q); });
+    q.sol = {
+      box: box,
+      /* open the panel with at least n working steps (never adds the Answer) */
+      open: function (n, focus) { box.hidden = false; set(Math.max(shown, n), ansOn, focus); },
+      all: function () { set(work, true, false); }
+    };
+    return q.sol;
+  }
+  function openHow(q, n, focus) {
+    if (q.host.classList.contains('is-done')) return;
+    solution(q).open(n, focus);
+    if (q.howBtn) { q.howBtn.remove(); q.howBtn = null; }
+    markTried(q);
+  }
+  function howBtn(q) {
+    if (q.howBtn || q.host.classList.contains('is-done') || (q.sol && !q.sol.box.hidden)) return;
+    var b = el('button', 'lk-btn lk-btn--small lk-btn--quiet lk-howbtn', icon('eye') + '<span>' + T.showHow + '</span>'); b.type = 'button';
+    b.setAttribute('aria-controls', solution(q).box.id); b.setAttribute('aria-expanded', 'false');
+    b.addEventListener('click', function () { openHow(q, 1, true); });
+    q.bar.appendChild(b); q.howBtn = b;
+  }
+  /* right answer: an open panel shows the Answer in place; otherwise a closed "See how" toggle */
+  function stepsOnRight(q) {
+    if (q.howBtn) { q.howBtn.remove(); q.howBtn = null; }
+    var s = solution(q), wasOpen = !s.box.hidden; s.all();
+    if (wasOpen) return;
+    var t = el('button', 'lk-btn lk-btn--small lk-btn--quiet lk-seehow', icon('list') + '<span>' + T.seeHowLink + '</span>'); t.type = 'button';
+    t.setAttribute('aria-expanded', 'false'); t.setAttribute('aria-controls', s.box.id);
+    t.addEventListener('click', function () { var on = s.box.hidden; s.box.hidden = !on; t.setAttribute('aria-expanded', String(on)); });
+    q.host.insertBefore(t, s.box);
+  }
+  /* questions without steps: after two tries, "Show me how" shows the answer */
+  function offerHow(q) {
+    if (q.howBtn || q.host.classList.contains('is-done')) return;
+    if (q.showHint) q.showHint();
+    if (!q.reveal || q.data.any) return;
+    var b = el('button', 'lk-btn lk-btn--small lk-btn--quiet', icon('eye') + '<span>' + T.showHow + '</span>'); b.type = 'button';
+    b.addEventListener('click', function () { if (q.reveal) q.reveal(); say(q.fb, 'info', T.answer, q.data.explain || ''); markDone(q); b.remove(); });
+    q.bar.appendChild(b); q.howBtn = b;
+  }
+  function markDone(q) {
+    if (q.host.classList.contains('is-done')) return;
+    q.host.classList.add('is-done');
+    var hb = q.host.querySelector(':scope > .lk-q-bar > .lk-hintbtn'); if (hb && hb.getAttribute('aria-expanded') !== 'true') hb.hidden = true;
+    q.host.dispatchEvent(new CustomEvent('lk-q-done', { bubbles: true }));
+  }
+  function done(q, extra) {
+    say(q.fb, 'ok', pick(T.right), [extra, q.data.explain].filter(Boolean).join(' '));
+    if (hasSteps(q)) stepsOnRight(q); else if (q.howBtn) q.howBtn.remove();
+    markDone(q);
+  }
+  function checkBtn(q, fn) {
+    var b = el('button', 'lk-btn lk-btn--primary lk-btn--small', icon('check') + '<span>' + T.check + '</span>'); b.type = 'button';
+    b.addEventListener('click', fn); q.bar.insertBefore(b, q.bar.firstChild); q.check = b; return b;
+  }
+  function retryBtn(q, fn) {
+    var b = el('button', 'lk-btn lk-btn--small', icon('retry') + '<span>' + T.tryAgain + '</span>'); b.type = 'button';
+    b.addEventListener('click', function () { b.remove(); q.fb.className = 'lk-fb'; q.fb.innerHTML = ''; fn(); if (q.check) q.check.hidden = false; });
+    q.bar.insertBefore(b, q.bar.firstChild); if (q.check) q.check.hidden = true;
+  }
+  function lockAll(q) { $all('button', q.body).forEach(function (b) { b.disabled = true; }); if (q.check) q.check.remove(); }
+
+  /* the mark at the end of an option row: a check and "Correct", or "Not this one" */
+  function mk(b, ok) { var m = b.querySelector('.lk-mk'); if (m) m.innerHTML = ok ? icon('check', 18) + '<span>' + T.rightMark + '</span>' : '<span>' + T.wrongMark + '</span>'; }
+  /* --- multiple choice (one answer) and reflection (any answer) --- */
+  Q.mcq = function (q) {
+    var d = q.data, opts = el('div', 'lk-opts' + (d.columns ? ' lk-cols' : '')), btns = [];
+    var multi = Array.isArray(d.answer);
+    if (multi) return Q.multi(q);
+    (d.options || []).forEach(function (o, i) {
+      var b = el('button', 'lk-opt', '<span class="lk-let" aria-hidden="true">' + String.fromCharCode(65 + i) + '</span><span class="lk-txt">' + o + '</span><span class="lk-mk"></span>');
+      b.type = 'button'; btns.push(b); opts.appendChild(b);
+      b.addEventListener('click', function () {
+        var fbk = d.feedback && d.feedback[i];
+        if (d.any) { btns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); q.info(fbk || d.explain || ''); return; }
+        if (i === d.answer) {
+          b.classList.add('is-right'); mk(b, true); lockAll(q); q.right(fbk);
+        } else {
+          b.classList.add('is-wrong'); b.disabled = true; mk(b, false); q.wrong(fbk);
+        }
+      });
+    });
+    q.reveal = function () { var b = btns[d.answer]; if (b) { b.classList.add('is-right'); mk(b, true); } lockAll(q); };
+    q.body.appendChild(opts);
+  };
+  Q.reflect = function (q) { q.data.any = true; Q.mcq(q); };
+  Q.poll = Q.reflect;
+
+  /* --- multiple choice (several answers) --- */
+  Q.multi = function (q) {
+    var d = q.data, ans = d.answer || [], opts = el('div', 'lk-opts'), btns = [];
+    q.host.querySelector('.lk-q-prompt').insertAdjacentHTML('beforeend', '<span class="lk-q-type">Choose all that fit.</span>');
+    (d.options || []).forEach(function (o, i) {
+      var b = el('button', 'lk-opt', '<span class="lk-let" aria-hidden="true">' + String.fromCharCode(65 + i) + '</span><span class="lk-txt">' + o + '</span><span class="lk-mk"></span>');
+      b.type = 'button'; b.setAttribute('data-multi', ''); b.setAttribute('aria-pressed', 'false'); btns.push(b); opts.appendChild(b);
+      b.addEventListener('click', function () { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
+    });
+    q.body.appendChild(opts);
+    function mark(all) {
+      btns.forEach(function (b, i) {
+        var on = b.getAttribute('aria-pressed') === 'true', should = ans.indexOf(i) > -1;
+        if (all ? should : on) { b.classList.add(should ? 'is-right' : 'is-wrong'); mk(b, should); }
+      });
+    }
+    checkBtn(q, function () {
+      var picked = btns.map(function (b, i) { return b.getAttribute('aria-pressed') === 'true' ? i : -1; }).filter(function (i) { return i > -1; });
+      if (!picked.length) return say(q.fb, 'info', 'Pick at least one answer.');
+      var ok = picked.length === ans.length && picked.every(function (i) { return ans.indexOf(i) > -1; });
+      mark(false);
+      if (ok) { lockAll(q); q.right(); return; }
+      var missing = ans.filter(function (i) { return picked.indexOf(i) < 0; }).length;
+      q.wrong(missing && picked.every(function (i) { return ans.indexOf(i) > -1; }) ? 'You are on the right track. There is at least one more.' : '');
+      retryBtn(q, function () { btns.forEach(function (b) { b.classList.remove('is-right', 'is-wrong'); b.querySelector('.lk-mk').innerHTML = ''; }); });
+    });
+    q.reveal = function () { btns.forEach(function (b, i) { b.setAttribute('aria-pressed', String(ans.indexOf(i) > -1)); }); mark(true); lockAll(q); };
+  };
+
+  /* --- true / false --- */
+  Q.tf = function (q) {
+    var d = q.data, opts = el('div', 'lk-opts lk-tf'), btns = [];
+    [[true, T.trueW, 'check'], [false, T.falseW, 'x']].forEach(function (o) {
+      var b = el('button', 'lk-opt', icon(o[2]) + '<span>' + o[1] + '</span>'); b.type = 'button'; btns.push(b); opts.appendChild(b);
+      b.addEventListener('click', function () {
+        if (o[0] === !!d.answer) { b.classList.add('is-right'); lockAll(q); q.right(); }
+        else { b.classList.add('is-wrong'); b.disabled = true; q.wrong(d.feedbackWrong); }
+      });
+    });
+    q.reveal = function () { btns[d.answer ? 0 : 1].classList.add('is-right'); lockAll(q); };
+    q.body.appendChild(opts);
+  };
+
+  /* chip with tap + mouse drag */
+  function chip(text, id) {
+    var c = el('button', 'lk-chip', text); c.type = 'button'; c.setAttribute('data-id', id); c.setAttribute('aria-pressed', 'false'); c.draggable = true;
+    c.addEventListener('dragstart', function (e) { dragging = c; c.classList.add('is-dragging'); try { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; } catch (x) { } });
+    c.addEventListener('dragend', function () { c.classList.remove('is-dragging'); dragging = null; });
+    return c;
+  }
+  function dropZone(zone, onDrop) {
+    zone.addEventListener('dragover', function (e) { if (dragging) { e.preventDefault(); zone.classList.add('lk-drop-on'); } });
+    zone.addEventListener('dragleave', function () { zone.classList.remove('lk-drop-on'); });
+    zone.addEventListener('drop', function (e) { e.preventDefault(); zone.classList.remove('lk-drop-on'); if (dragging) onDrop(dragging); });
+  }
+
+  /* --- put in order: tap cards in order to fill the slots --- */
+  Q.order = function (q) {
+    var d = q.data, items = d.items || [], n = items.length, slots = [], bank = el('div', 'lk-bank'), list = el('ol', 'lk-slots');
+    bank.setAttribute('data-empty', T.empty);
+    if (d.from || d.to) q.body.appendChild(el('div', 'lk-ends', '<span>' + (d.from || '') + '</span><span>' + (d.to || '') + '</span>'));
+    for (var i = 0; i < n; i++) {
+      var li = el('li', 'lk-slot'); li.setAttribute('data-sep', d.separator || '');
+      var empty = el('button', 'lk-slot-empty', String(i + 1)); empty.type = 'button'; empty.setAttribute('aria-label', 'Place ' + (i + 1));
+      li.appendChild(empty); list.appendChild(li); slots.push({ li: li, chip: null, empty: empty });
+      (function (s) {
+        empty.addEventListener('click', function () { var sel = bank.querySelector('[aria-pressed=true]'); if (sel) place(sel, s); });
+        dropZone(li, function (c) { place(c, s); });
+      })(slots[i]);
+    }
+    var chips = shuffle(items.map(function (t, i) { return { t: t, i: i }; })).map(function (o) {
+      var c = chip(o.t, String(o.i)); c.lkIndex = o.i;
+      c.addEventListener('click', function () {
+        if (c.parentNode === bank) { var s = slots.filter(function (x) { return !x.chip; })[0]; if (s) place(c, s); }
+        else back(c);
+      });
+      bank.appendChild(c); return c;
+    });
+    dropZone(bank, function (c) { back(c); });
+    function place(c, s) {
+      if (c.lkSlot) { c.lkSlot.chip = null; c.lkSlot.empty.hidden = false; }
+      if (s.chip) back(s.chip);
+      s.chip = c; c.lkSlot = s; s.empty.hidden = true; s.li.appendChild(c); c.setAttribute('aria-pressed', 'false'); next();
+    }
+    function back(c) { if (c.lkSlot) { c.lkSlot.chip = null; c.lkSlot.empty.hidden = false; c.lkSlot = null; } c.classList.remove('is-wrong', 'is-right'); bank.appendChild(c); next(); }
+    function next() { var first = true; slots.forEach(function (s) { s.empty.classList.toggle('is-next', !s.chip && first); if (!s.chip) first = false; }); }
+    q.body.appendChild(list); q.body.appendChild(el('span', 'lk-bank-k', T.tapItem)); q.body.appendChild(bank); next();
+    checkBtn(q, function () {
+      if (slots.some(function (s) { return !s.chip; })) return say(q.fb, 'info', T.placeAll);
+      var ok = true; slots.forEach(function (s, i) { var r = s.chip.lkIndex === i; s.chip.classList.add(r ? 'is-right' : 'is-wrong'); if (!r) ok = false; });
+      if (ok) { lockAll(q); q.right(); return; }
+      q.wrong('The green cards are in the right place.');
+      retryBtn(q, function () { slots.forEach(function (s) { if (s.chip && s.chip.classList.contains('is-wrong')) back(s.chip); }); });
+    });
+    q.reveal = function () { chips.slice().sort(function (a, b) { return a.lkIndex - b.lkIndex; }).forEach(function (c, i) { place(c, slots[i]); c.classList.remove('is-wrong'); c.classList.add('is-right'); }); lockAll(q); };
+  };
+
+  /* --- fill the gaps with word chips: "text with {{0}} and {{1}}" --- */
+  Q.fill = function (q) {
+    var d = q.data, answers = (d.answers || []).map(String), blanks = [], active = null;
+    var p = el('p', 'lk-fill-text'), bank = el('div', 'lk-bank');
+    bank.setAttribute('data-empty', T.empty);
+    var parts = String(d.text || '').split(/\{\{(\d+)\}\}/);
+    parts.forEach(function (part, i) {
+      if (i % 2 === 0) { p.appendChild(document.createTextNode(part)); return; }
+      var b = el('button', 'lk-blank is-empty'); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Gap ' + (blanks.length + 1) + ', empty');
+      var k = +part; b.lkAnswer = answers[k]; blanks.push(b); p.appendChild(b);
+      b.addEventListener('click', function () {
+        if (b.lkChip) { back(b.lkChip); return; }
+        active = (active === b) ? null : b; blanks.forEach(function (x) { x.setAttribute('aria-pressed', String(x === active)); });
+      });
+      dropZone(b, function (c) { put(c, b); });
+    });
+    var words = d.bank || answers.filter(function (v, i, a) { return a.indexOf(v) === i; });
+    words = d.keepOrder ? words : shuffle(words);
+    words.forEach(function (w, i) {
+      var c = chip(w, 'w' + i); c.lkWord = w; bank.appendChild(c);
+      c.addEventListener('click', function () {
+        if (c.lkBlank) { back(c); return; }
+        var target = active || blanks.filter(function (b) { return !b.lkChip; })[0]; if (target) put(c, target);
+      });
+    });
+    dropZone(bank, function (c) { back(c); });
+    function put(c, b) {
+      if (b.lkChip) back(b.lkChip);
+      if (c.lkBlank) { c.lkBlank.lkChip = null; resetBlank(c.lkBlank); }
+      if (d.reuse) { var copy = chip(c.lkWord, c.getAttribute('data-id') + '-' + Date.now()); copy.lkWord = c.lkWord; copy.lkCopy = true; copy.addEventListener('click', function () { back(copy); }); c = copy; }
+      b.lkChip = c; c.lkBlank = b; b.textContent = c.lkWord; b.classList.remove('is-empty', 'is-wrong', 'is-right'); b.setAttribute('aria-label', 'Gap: ' + c.lkWord + '. Tap to clear.');
+      if (!c.lkCopy) c.hidden = true;
+      active = null; blanks.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+    }
+    function resetBlank(b) { b.textContent = ''; b.classList.add('is-empty'); b.classList.remove('is-wrong', 'is-right'); b.setAttribute('aria-label', 'Gap, empty'); }
+    function back(c) { var b = c.lkBlank; if (b) { b.lkChip = null; resetBlank(b); } c.lkBlank = null; if (!c.lkCopy) { c.hidden = false; bank.appendChild(c); } }
+    q.body.appendChild(p); q.body.appendChild(el('span', 'lk-bank-k', T.tapWord)); q.body.appendChild(bank);
+    checkBtn(q, function () {
+      if (blanks.some(function (b) { return !b.lkChip; })) return say(q.fb, 'info', T.fillAll);
+      var ok = true; blanks.forEach(function (b) { var r = norm(b.lkChip.lkWord) === norm(b.lkAnswer); b.classList.add(r ? 'is-right' : 'is-wrong'); if (!r) ok = false; });
+      if (ok) { lockAll(q); bank.hidden = true; q.right(); return; }
+      q.wrong();
+      retryBtn(q, function () { blanks.forEach(function (b) { if (b.classList.contains('is-wrong')) back(b.lkChip); }); });
+    });
+    q.reveal = function () { blanks.forEach(function (b) { if (b.lkChip) back(b.lkChip); b.textContent = b.lkAnswer; b.classList.remove('is-empty'); b.classList.add('is-right'); }); bank.hidden = true; lockAll(q); };
+  };
+
+  /* --- match pairs: tap one on the left, then its partner on the right --- */
+  Q.match = function (q) {
+    var d = q.data, pairs = d.pairs || [], wrap = el('div', 'lk-match'), L = el('div', 'lk-match-col'), R = el('div', 'lk-match-col');
+    var sel = null, links = {}, no = 0, left = [], right = [];
+    pairs.forEach(function (p, i) { var c = chip(p[0], 'l' + i); c.draggable = false; c.lkSide = 'L'; c.lkIndex = i; left.push(c); L.appendChild(c); });
+    shuffle(pairs.map(function (p, i) { return i; })).forEach(function (i) { var c = chip(pairs[i][1], 'r' + i); c.draggable = false; c.lkSide = 'R'; c.lkIndex = i; right.push(c); R.appendChild(c); });
+    function badge(c, n) { var b = c.querySelector('.lk-pairno'); if (b) b.remove(); if (n) c.insertAdjacentHTML('afterbegin', '<span class="lk-pairno" aria-hidden="true">' + n + '</span>'); }
+    function unpair(c) { var o = c.lkMate; if (!o) return; [c, o].forEach(function (x) { x.lkMate = null; x.classList.remove('is-paired', 'is-right', 'is-wrong'); badge(x); x.setAttribute('aria-label', x.textContent); }); }
+    function pair(a, b) {
+      no++; [a, b].forEach(function (x) { x.classList.add('is-paired'); x.setAttribute('aria-pressed', 'false'); badge(x, no); });
+      a.lkMate = b; b.lkMate = a; a.setAttribute('aria-label', a.textContent.replace(/^\d+/, '') + ', matched with ' + b.textContent.replace(/^\d+/, ''));
+    }
+    left.concat(right).forEach(function (c) {
+      c.addEventListener('click', function () {
+        if (c.lkMate) { unpair(c); return; }
+        if (!sel || sel.lkSide === c.lkSide) { if (sel) sel.setAttribute('aria-pressed', 'false'); sel = (sel === c) ? null : c; if (sel) sel.setAttribute('aria-pressed', 'true'); return; }
+        var a = sel.lkSide === 'L' ? sel : c, b = sel.lkSide === 'L' ? c : sel; sel = null; pair(a, b);
+      });
+    });
+    wrap.appendChild(L); wrap.appendChild(R); q.body.appendChild(wrap);
+    checkBtn(q, function () {
+      if (left.some(function (c) { return !c.lkMate; })) return say(q.fb, 'info', T.pairAll);
+      var ok = true; left.forEach(function (c) { var r = c.lkMate.lkIndex === c.lkIndex; [c, c.lkMate].forEach(function (x) { x.classList.add(r ? 'is-right' : 'is-wrong'); }); if (!r) ok = false; });
+      if (ok) { lockAll(q); q.right(); return; }
+      q.wrong('The green pairs are right. Tap a red one to undo it.');
+      retryBtn(q, function () { left.forEach(function (c) { if (c.classList.contains('is-wrong')) unpair(c); }); });
+    });
+    q.reveal = function () { left.concat(right).forEach(unpair); no = 0; left.forEach(function (c) { var m = right.filter(function (r) { return r.lkIndex === c.lkIndex; })[0]; pair(c, m); c.classList.add('is-right'); m.classList.add('is-right'); }); lockAll(q); };
+  };
+
+  /* --- sort into groups: tap a card, then tap its group --- */
+  Q.sort = function (q) {
+    var d = q.data, groups = d.groups || [], items = d.items || [], sel = null, zones = [];
+    var bank = el('div', 'lk-bank'); bank.setAttribute('data-empty', T.empty);
+    var grid = el('div', 'lk-groups');
+    var chips = shuffle(items.map(function (it, i) { return { it: it, i: i }; })).map(function (o) {
+      var c = chip(o.it.text, 's' + o.i); c.lkGroup = o.it.group; bank.appendChild(c);
+      c.addEventListener('click', function () {
+        if (c.parentNode !== bank) { c.classList.remove('is-right', 'is-wrong'); bank.appendChild(c); return; }
+        if (sel) sel.setAttribute('aria-pressed', 'false');
+        sel = (sel === c) ? null : c; if (sel) sel.setAttribute('aria-pressed', 'true');
+        zones.forEach(function (z) { z.box.classList.toggle('is-ready', !!sel); });
+      });
+      return c;
+    });
+    groups.forEach(function (g, gi) {
+      var box = el('div', 'lk-group'), head = el('button', 'lk-group-head', g), list = el('div', 'lk-group-items');
+      head.type = 'button'; head.setAttribute('aria-label', 'Put the selected card in: ' + g);
+      box.appendChild(head); box.appendChild(list); grid.appendChild(box);
+      var z = { box: box, list: list, gi: gi }; zones.push(z);
+      function drop(c) { c.setAttribute('aria-pressed', 'false'); c.classList.remove('is-right', 'is-wrong'); c.lkIn = gi; list.appendChild(c); sel = null; zones.forEach(function (x) { x.box.classList.remove('is-ready'); }); }
+      head.addEventListener('click', function () { if (sel) drop(sel); });
+      dropZone(box, drop);
+    });
+    dropZone(bank, function (c) { c.classList.remove('is-right', 'is-wrong'); bank.appendChild(c); });
+    q.body.appendChild(el('span', 'lk-bank-k', T.tapItem)); q.body.appendChild(bank); q.body.appendChild(grid);
+    checkBtn(q, function () {
+      if (bank.children.length) return say(q.fb, 'info', T.placeAll);
+      var ok = true; chips.forEach(function (c) { var r = c.lkIn === c.lkGroup; c.classList.add(r ? 'is-right' : 'is-wrong'); if (!r) ok = false; });
+      if (ok) { lockAll(q); q.right(); return; }
+      q.wrong('The green cards are in the right group.');
+      retryBtn(q, function () { chips.forEach(function (c) { if (c.classList.contains('is-wrong')) { c.classList.remove('is-wrong'); bank.appendChild(c); } }); });
+    });
+    q.reveal = function () { chips.forEach(function (c) { c.lkIn = c.lkGroup; zones[c.lkGroup].list.appendChild(c); c.classList.remove('is-wrong'); c.classList.add('is-right'); }); lockAll(q); };
+  };
+
+  /* --- number line: tap or drag on the line, or use the arrow keys --- */
+  Q.numberline = function (q) {
+    var d = q.data, min = +d.min, max = +d.max, step = +(d.step || 1), w = 640, h = 84, y = 30;
+    var g = nlGeom(min, max, w), val = d.start != null ? +d.start : null;
+    var box = el('div', 'lk-nlq');
+    box.innerHTML = numberLineSVG({ min: min, max: max, tick: +(d.tick || step), labelEvery: +(d.labelEvery || 1), h: h, labelGap: 40 });
+    var svg = box.querySelector('svg'); svg.removeAttribute('role'); svg.setAttribute('aria-hidden', 'false');
+    var ns = 'http://www.w3.org/2000/svg', handle = document.createElementNS(ns, 'g');
+    handle.setAttribute('role', 'slider'); handle.setAttribute('tabindex', '0'); handle.setAttribute('aria-label', d.label || T.value);
+    handle.setAttribute('aria-valuemin', min); handle.setAttribute('aria-valuemax', max);
+    /* the dot sits on the line; the labels sit clear below it. Two rings draw the focus ring (white, then blue) */
+    handle.innerHTML = '<circle class="lk-nl-ring" r="15"/><circle class="lk-nl-ring2" r="13"/><circle class="lk-nl-handle" r="11"/>';
+    svg.appendChild(handle);
+    var out = el('div', 'lk-nl-val'); out.setAttribute('aria-live', 'polite');
+    function set(v) {
+      v = Math.round((v - min) / step) * step + min; v = Math.max(min, Math.min(max, v)); v = Math.round(v * 1000) / 1000; val = v;
+      handle.setAttribute('transform', 'translate(' + g.x(v).toFixed(1) + ' ' + y + ')'); handle.style.display = '';
+      handle.setAttribute('aria-valuenow', v); handle.setAttribute('aria-valuetext', fmt(v));
+      box.classList.remove('is-right', 'is-wrong');
+      if (moved) out.innerHTML = T.value + ': <b>' + fmt(v) + '</b>';
+    }
+    /* the dot waits at "start" (or 0, or the middle when 0 is off the line). Until the student moves it,
+       the readout shows how to move it, never an answer, and Check asks for a move first */
+    var moved = false;
+    set(val != null ? val : (min <= 0 && max >= 0 ? 0 : (min + max) / 2)); out.textContent = T.nlHelp;
+    function fromEvent(e) { var r = svg.getBoundingClientRect(); return g.v((e.clientX - r.left) / r.width * w); }
+    var down = false;
+    svg.addEventListener('pointerdown', function (e) { if (q.locked) return; down = true; try { svg.setPointerCapture(e.pointerId); } catch (x) { } moved = true; set(fromEvent(e)); handle.focus({ preventScroll: true }); });
+    svg.addEventListener('pointermove', function (e) { if (down && !q.locked) { moved = true; set(fromEvent(e)); } });
+    svg.addEventListener('pointerup', function () { down = false; });
+    handle.addEventListener('keydown', function (e) {
+      if (q.locked) return;
+      var k = e.key, v = val == null ? (min + max) / 2 : val;
+      if (k === 'ArrowRight' || k === 'ArrowUp') v += step; else if (k === 'ArrowLeft' || k === 'ArrowDown') v -= step;
+      else if (k === 'Home') v = min; else if (k === 'End') v = max; else return;
+      e.preventDefault(); moved = true; set(v);
+    });
+    box.appendChild(out); q.body.appendChild(box);
+    checkBtn(q, function () {
+      if (!moved) return say(q.fb, 'info', T.nlFirst);
+      var ok = Math.abs(val - d.answer) < step / 2 + 1e-9;
+      box.classList.add(ok ? 'is-right' : 'is-wrong');
+      if (ok) { q.locked = true; q.check.remove(); q.right(); } else q.wrong(d.feedbackWrong);
+    });
+    q.reveal = function () { moved = true; set(+d.answer); box.classList.add('is-right'); q.locked = true; if (q.check) q.check.remove(); };
+  };
+
+  /* ---------- practice sets: number the visible questions, count progress ---------- */
+  function refreshSets() {
+    /* questions outside a practice set are numbered among their visible siblings */
+    var seen = [];
+    $all('.lk-q').filter(function (q) { return !q.closest('.lk-practice'); }).forEach(function (q) {
+      var par = q.parentNode; if (seen.indexOf(par) > -1) return; seen.push(par);
+      var sib = $all(':scope > .lk-q', par).filter(visible);
+      sib.forEach(function (x, i) { var n = x.querySelector('.lk-qn'); if (n) { n.textContent = String(i + 1); n.hidden = sib.length === 1; } });
+    });
+    $all('.lk-practice').forEach(function (set) {
+      var all = $all('.lk-q', set).filter(visible);
+      /* only the first data-show (default 2) questions show; the rest wait behind a quiet
+         "Want more practice?" button and are optional: never counted by Mark as done */
+      var lim = showLimit(set), opt = all.slice(lim), qs = all.slice(0, lim);
+      $all('.lk-q', set).forEach(function (q) { var o = opt.indexOf(q) > -1; q.classList.toggle('lk-q-opt', o); var t = q.querySelector(':scope > .lk-q-head .lk-opt-tag'); if (t) t.hidden = !o; else if (o) { var h = q.querySelector(':scope > .lk-q-head > .lk-q-prompt'); if (h) h.insertBefore(el('span', 'lk-opt-tag', T.optional), h.firstChild); } });
+      var more = set.querySelector(':scope > .lk-more');
+      if (opt.length && !set.lkMore) {
+        if (!more) {
+          more = el('div', 'lk-more');
+          var mb = el('button', 'lk-btn lk-btn--quiet lk-btn--small', icon('plus') + '<span>' + T.morePrompt + '</span> <span class="lk-more-n"></span>'); mb.type = 'button';
+          mb.addEventListener('click', function () {
+            set.lkMore = true; set.classList.add('is-more'); more.remove(); refreshSets();
+            var first = set.querySelector('.lk-q-opt'); if (first) { first.setAttribute('tabindex', '-1'); first.focus({ preventScroll: false }); }
+          });
+          more.appendChild(mb);
+        }
+        var at = opt[0].parentNode === set ? opt[0] : null;
+        if (more.parentNode !== set || more.nextElementSibling !== at) set.insertBefore(more, at);
+        more.querySelector('.lk-more-n').textContent = T.moreN(opt.length);
+      } else if (more) more.remove();
+      var doneN = qs.filter(function (q) { return q.classList.contains('is-done'); }).length;
+      /* numbers run on through the optional ones; one question alone shows no badge */
+      all.forEach(function (q, i) { var n = q.querySelector('.lk-qn'); if (n) { n.textContent = String(i + 1); n.hidden = all.length === 1; } });
+      var tag = set.querySelector(':scope > .lk-label .lk-tag');
+      if (tag) tag.textContent = doneN ? T.done(doneN, qs.length) : T.questions(qs.length);
+      var msg = set.querySelector(':scope > .lk-practice-done');
+      if (qs.length && doneN === qs.length) {
+        if (!msg) { msg = el('div', 'lk-practice-done', icon('checkc') + '<span>' + (set.getAttribute('data-done') || T.setDone) + '</span>'); msg.setAttribute('role', 'status'); }
+        /* the "well done" line sits right under the questions the student was asked to do */
+        var after = set.querySelector(':scope > .lk-more') || (opt[0] && opt[0].parentNode === set ? opt[0] : null);
+        if (msg.parentNode !== set || msg.nextElementSibling !== after) set.insertBefore(msg, after);
+      } else if (msg) msg.remove();
+    });
+  }
+  /* data-show="3" (or "all") on a .lk-practice changes how many questions show at first; default 2 */
+  function showLimit(set) {
+    var v = (set.getAttribute('data-show') || '').trim().toLowerCase();
+    if (v === 'all') return Infinity;
+    var n = parseInt(v, 10); return n > 0 ? n : 2;
+  }
+  document.addEventListener('lk-q-done', refreshSets);
+  LK.refreshSets = refreshSets;
+
+  /* ---------- flashcards ---------- */
+  function setupFlashcards(box) {
+    if (box.lkReady) return; box.lkReady = true;
+    var data = readJSON(box), all = data.cards || [];
+    var ui = el('div', 'lk-fc');
+    ui.innerHTML =
+      '<div class="lk-fc-top"><div class="lk-piles">' +
+      '<div class="lk-pile lk-pile--learn"><span class="lk-stack" aria-hidden="true">' + icon('layers') + '</span><span>' + T.fcToLearn + ' <b class="lk-n-learn">0</b></span></div>' +
+      '<div class="lk-pile lk-pile--known"><span class="lk-stack" aria-hidden="true">' + icon('layers') + '</span><span>' + T.fcKnown + ' <b class="lk-n-known">0</b></span></div></div>' +
+      '<div class="lk-fc-progress"><span class="lk-fc-ptext"></span><div class="lk-bar" role="progressbar" aria-valuemin="0"><i></i></div></div></div>' +
+      '<div class="lk-fc-play"><div class="lk-fc-stage"><button type="button" class="lk-fc-card"><span class="lk-fc-face lk-fc-front"></span><span class="lk-fc-face lk-fc-back"></span></button></div>' +
+      '<div class="lk-fc-actions"><button type="button" class="lk-btn lk-fc-learn">' + icon('retry') + '<span>' + T.fcLearn + '</span></button>' +
+      '<button type="button" class="lk-btn lk-fc-flip">' + icon('flip') + '<span>' + T.fcFlip + '</span></button>' +
+      '<button type="button" class="lk-btn lk-btn--success lk-fc-know">' + icon('check') + '<span>' + T.fcKnow + '</span></button></div></div>' +
+      '<div class="lk-fc-done" hidden role="status"><div class="lk-cheer" aria-hidden="true">' + icon('check') + '<i></i><i></i><i></i><i></i><i></i></div><h4></h4><p>' + T.fcAllSub + '</p>' +
+      '<div class="lk-btnrow" style="justify-content:center"><button type="button" class="lk-btn lk-btn--primary lk-fc-again">' + icon('shuffle') + '<span>' + T.fcAgain + '</span></button></div></div>';
+    box.appendChild(ui);
+    var card = ui.querySelector('.lk-fc-card'), front = ui.querySelector('.lk-fc-front'), back = ui.querySelector('.lk-fc-back');
+    var bar = ui.querySelector('.lk-bar'), play = ui.querySelector('.lk-fc-play'), doneBox = ui.querySelector('.lk-fc-done');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var cards, queue, known, busy = false;
+    function reset() {
+      cards = all.filter(function (c) { return !c.showIf || passes(c.showIf); });
+      queue = shuffle(cards.map(function (c, i) { return i; })); known = []; busy = false;
+      play.hidden = false; doneBox.hidden = true; show();
+    }
+    function counts() {
+      ui.querySelector('.lk-n-learn').textContent = queue.length; ui.querySelector('.lk-n-known').textContent = known.length;
+      var pct = cards.length ? known.length / cards.length * 100 : 0;
+      bar.firstChild.style.width = pct + '%'; bar.setAttribute('aria-valuemax', cards.length); bar.setAttribute('aria-valuenow', known.length);
+      ui.querySelector('.lk-fc-ptext').textContent = T.fcProgress(known.length, cards.length);
+      bar.setAttribute('aria-label', T.fcProgress(known.length, cards.length));
+    }
+    function show() {
+      counts(); card.style.transition = 'none'; card.classList.remove('is-flipped'); void card.offsetWidth; card.style.transition = '';
+      if (!queue.length) { celebrate(); return; }
+      var c = cards[queue[0]], pos = cards.length - queue.length + 1;
+      front.innerHTML = '<small>' + T.fcOf(Math.min(pos, cards.length), cards.length) + '</small><span class="lk-fc-t">' + c.front + '</span><em>' + T.fcTap + '</em>';
+      back.innerHTML = '<small>' + T.fcBack + '</small><span class="lk-fc-t">' + c.back + '</span>';
+      card.setAttribute('aria-label', T.fcOf(Math.min(pos, cards.length), cards.length) + '. ' + front.querySelector('.lk-fc-t').textContent + '. ' + T.fcTap);
+      back.setAttribute('aria-hidden', 'true'); front.removeAttribute('aria-hidden');
+      math(card);
+    }
+    function flip() {
+      var on = card.classList.toggle('is-flipped');
+      front.setAttribute('aria-hidden', String(on)); back.setAttribute('aria-hidden', String(!on));
+      card.setAttribute('aria-label', (on ? T.fcBack + ': ' + back.querySelector('.lk-fc-t').textContent : front.querySelector('.lk-fc-t').textContent) + '. ' + T.fcTap);
+    }
+    function move(toKnown) {
+      if (busy || !queue.length) return; busy = true;
+      var i = queue.shift(); if (toKnown) known.push(i); else queue.push(i);
+      if (toKnown) { var p = ui.querySelector('.lk-pile--known'); p.classList.remove('is-bump'); void p.offsetWidth; p.classList.add('is-bump'); }
+      /* a copy flies to its pile; the next card is shown at once underneath, so the stage is never empty */
+      if (!reduce) {
+        var ghost = el('div', 'lk-fc-ghost ' + (toKnown ? 'is-out-known' : 'is-out-learn')), copy = card.cloneNode(true);
+        copy.removeAttribute('aria-label'); copy.classList.remove('is-in'); copy.tabIndex = -1; ghost.setAttribute('aria-hidden', 'true'); ghost.appendChild(copy);
+        card.parentNode.appendChild(ghost); setTimeout(function () { ghost.remove(); }, 460);
+      }
+      show(); busy = false;
+      if (queue.length && !reduce) { card.classList.remove('is-in'); void card.offsetWidth; card.classList.add('is-in'); }
+    }
+    function celebrate() {
+      play.hidden = true; doneBox.hidden = false; doneBox.querySelector('h4').textContent = T.fcAll(cards.length);
+      box.dispatchEvent(new CustomEvent('lk-flashcards-done', { bubbles: true }));
+    }
+    card.addEventListener('animationend', function () { card.classList.remove('is-in'); });
+    card.addEventListener('click', flip);
+    ui.querySelector('.lk-fc-flip').addEventListener('click', flip);
+    ui.querySelector('.lk-fc-know').addEventListener('click', function () { move(true); });
+    ui.querySelector('.lk-fc-learn').addEventListener('click', function () { move(false); });
+    ui.querySelector('.lk-fc-again').addEventListener('click', function () { reset(); card.focus(); });
+    box.lkReset = reset; reset();
+  }
+
+  /* ---------- I can ... self-check (no right or wrong) ---------- */
+  function setupICan(box) {
+    if (box.lkReady) return; box.lkReady = true;
+    var items = $all(':scope > ul > li', box), note = el('p', 'lk-fb is-ok'); note.setAttribute('role', 'status');
+    items.forEach(function (li) {
+      var text = el('span', 'lk-ican-t'); while (li.firstChild) text.appendChild(li.firstChild); li.appendChild(text);
+      var row = el('div', 'lk-btnrow'), yes = el('button', 'lk-btn lk-btn--small lk-yes', icon('check') + '<span>' + T.yes + '</span>'), no = el('button', 'lk-btn lk-btn--small lk-notyet', '<span>' + T.notYet2 + '</span>');
+      yes.type = no.type = 'button'; yes.setAttribute('aria-pressed', 'false'); no.setAttribute('aria-pressed', 'false');
+      row.appendChild(yes); row.appendChild(no); li.appendChild(row);
+      var tip = el('div', 'lk-ican-tip', icon('bookmark') + '<span>' + (li.getAttribute('data-review') || 'Look back at this part of the lesson, then try again.') + '</span>'); tip.hidden = true; li.appendChild(tip);
+      function set(v) { yes.setAttribute('aria-pressed', String(v)); no.setAttribute('aria-pressed', String(!v)); li.classList.toggle('is-yes', v); tip.hidden = v; li.lkSet = true; update(); }
+      yes.addEventListener('click', function () { set(true); }); no.addEventListener('click', function () { set(false); });
+    });
+    function update() {
+      var vis = items.filter(visible);
+      if (vis.length && vis.every(function (li) { return li.lkSet; })) { note.innerHTML = '<b>' + T.icanAll + '</b>'; if (!note.parentNode) box.appendChild(note); }
+    }
+  }
+
+  /* ---------- standalone hints: add the bulb to the summary row ---------- */
+  function setupHints(root) {
+    $all('details.lk-hint', root).forEach(function (h) {
+      var sm = h.querySelector(':scope > summary'); if (!sm || sm.querySelector('svg')) return;
+      if (!sm.textContent.trim()) sm.textContent = T.hint;
+      var t = el('span'); while (sm.firstChild) t.appendChild(sm.firstChild);
+      sm.innerHTML = icon('bulb'); sm.appendChild(t);
+    });
+  }
+
+  /* ---------- figures: tap to enlarge ---------- */
+  function setupFigures(root) {
+    /* pictures and inline SVG drawings both open full size */
+    $all('.lk-figure img, .lk-figure > svg', root).forEach(function (pic) {
+      if (pic.lkReady || pic.closest('button')) return; pic.lkReady = true;
+      var isSvg = pic.tagName.toLowerCase() === 'svg';
+      var name = isSvg ? (pic.getAttribute('aria-label') || '') : pic.alt;
+      var b = el('button', 'lk-zoom'); b.type = 'button'; b.setAttribute('aria-label', T.enlarge + (name ? ': ' + name : ''));
+      pic.parentNode.insertBefore(b, pic); b.appendChild(pic);
+      b.addEventListener('click', function () {
+        var lb = el('div', 'lk-lightbox'); lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', name || T.enlarge);
+        var close = el('button', 'lk-btn', icon('x') + '<span>' + T.close + '</span>'); close.type = 'button';
+        var big;
+        if (isSvg) { big = pic.cloneNode(true); big.removeAttribute('id'); $all('[id]', big).forEach(function (n) { n.removeAttribute('id'); }); }
+        else { big = el('img'); big.src = pic.currentSrc || pic.src; big.alt = pic.alt; }
+        lb.appendChild(big); lb.appendChild(close); document.body.appendChild(lb); close.focus();
+        function shut() { lb.remove(); document.removeEventListener('keydown', key); b.focus(); }
+        function key(e) { if (e.key === 'Escape') shut(); if (e.key === 'Tab') { e.preventDefault(); close.focus(); } }
+        close.addEventListener('click', shut); lb.addEventListener('click', function (e) { if (e.target === lb) shut(); });
+        document.addEventListener('keydown', key);
+      });
+    });
+  }
+
+  /* ---------- listen (read aloud with the device voice) ---------- */
+  function setupListen(root) {
+    $all('.lk-listen', root).forEach(function (b) {
+      if (b.lkReady) return; b.lkReady = true;
+      if (!('speechSynthesis' in window)) { b.hidden = true; return; }
+      b.classList.add('lk-btn'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+      if (!b.textContent.trim()) b.innerHTML = icon('vol') + '<span>' + T.listen + '</span>';
+      b.addEventListener('click', function () {
+        var on = b.getAttribute('aria-pressed') === 'true'; speechSynthesis.cancel();
+        $all('.lk-listen[aria-pressed=true]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        if (on) return;
+        var sel = b.getAttribute('data-say'), target = sel ? document.querySelector(sel) : b.closest('.lk-box');
+        var text = b.getAttribute('data-text') || (target ? target.innerText.replace(/\s+/g, ' ') : '');
+        var u = new SpeechSynthesisUtterance(text); u.lang = document.documentElement.lang || 'en';
+        u.onend = u.onerror = function () { b.setAttribute('aria-pressed', 'false'); };
+        b.setAttribute('aria-pressed', 'true'); speechSynthesis.speak(u);
+      });
+    });
+  }
+
+  /* ---------- simulations get the same config ---------- */
+  function forwardToSims() {
+    $all('.lk-sim iframe').forEach(function (f) { try { f.contentWindow.postMessage(Object.assign({ type: 'lesson-config' }, config), '*'); } catch (e) { } });
+  }
+  function setupSims(root) {
+    $all('.lk-sim iframe', root).forEach(function (f) {
+      if (f.lkReady) return; f.lkReady = true;
+      if (f.getAttribute('data-height')) f.style.setProperty('--lk-sim-h', f.getAttribute('data-height') + 'px');
+      f.addEventListener('load', forwardToSims);
+    });
+  }
+
+  /* ---------- "Think about it" without a question (lk-wonder): a wondering, a short
+     "have a think" line, then a friendly button that opens a warm explanation.
+     Nothing to answer, nothing right or wrong, never counted by Mark as done. ---------- */
+  var wonderN = 0;
+  function setupWonder(root) {
+    $all('.lk-wonder', root).forEach(function (w) {
+      if (w.lkReady) return; w.lkReady = true;
+      var more = w.querySelector(':scope > .lk-wonder-more'); if (!more) return;
+      more.id = more.id || 'lk-wonder-' + (++wonderN); more.hidden = true;
+      var b = el('button', 'lk-btn lk-btn--small lk-wonder-btn', icon(more.getAttribute('data-icon') || 'eye') + '<span>' + (more.getAttribute('data-button') || T.wonderBtn) + '</span>'); b.type = 'button';
+      b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', more.id);
+      var row = el('div', 'lk-btnrow'); row.appendChild(b); w.insertBefore(row, more);
+      b.addEventListener('click', function () {
+        more.hidden = false; row.remove(); more.classList.add('is-new');
+        more.setAttribute('tabindex', '-1'); more.focus({ preventScroll: true });
+      });
+    });
+  }
+
+  /* ---------- public: configure (URL, postMessage or direct call) ---------- */
+  function refresh() {
+    applyPalette(); applyFlags(); refreshSets();
+    $all('.lk-flashcards').forEach(function (b) { if (b.lkReset) b.lkReset(); });
+    if (document.querySelector('.lk-page')) buildPager();
+    forwardToSims();
+    document.dispatchEvent(new CustomEvent('lk-config', { detail: Object.assign({}, config) }));
+  }
+  LK.configure = function (obj) {
+    Object.keys(obj || {}).forEach(function (k) {
+      if (k === 'type') return;
+      var v = obj[k], key = k.toLowerCase();
+      if (v == null || v === '') delete config[key]; else config[key] = String(v);
+    });
+    if ('paged' in (obj || {})) pager.on = /^(1|true|yes)$/i.test(String(obj.paged));
+    if (ready) refresh();
+  };
+  LK.config = function () { return Object.assign({}, config); };
+  LK.init = function (root) {
+    root = root || document;
+    addLabels(root); setupExamples(root); setupNumberLines(root);
+    $all('.lk-q', root).forEach(setupQuestion);
+    $all('.lk-flashcards', root).forEach(setupFlashcards);
+    $all('.lk-ican', root).forEach(setupICan);
+    setupHints(root); setupFigures(root); setupListen(root); setupSims(root); setupFinish(root); setupWonder(root);
+  };
+
+  /* ---------- the app's LMS bridge: ready, store/restore, go_next, prompt_ai ---------- */
+  function lmsStore() { if (ready) post({ type: 'lms:store', state: { v: 1, i: pager.i, seen: Object.keys(pager.seen).map(Number), done: finished } }); }
+  function lmsRestore(st) {
+    if (!st || st.v !== 1) return;
+    (st.seen || []).forEach(function (k) { pager.seen[k] = true; });
+    if (st.done) { finished = true; $all('.lk-finish').forEach(function (f) { f.classList.add('is-done'); var b = f.querySelector('.lk-finish-btn'); if (b) { b.disabled = true; b.innerHTML = icon('check') + '<span>' + T.finished + '</span>'; } }); }
+    if (pager.on && typeof st.i === 'number' && st.i < pager.parts.length) { pager.i = st.i; renderPager(false); }
+  }
+  /* "Ask the tutor": LessonKit.askTutor('...') or any [data-ask-ai="prompt"] button */
+  LK.askTutor = function (prompt) { if (typeof prompt === 'string' && prompt.trim()) post({ type: 'lms:prompt_ai', prompt: prompt.trim() }); };
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-ask-ai]'); if (b) LK.askTutor(b.getAttribute('data-ask-ai')); });
+  window.addEventListener('message', function (e) {
+    if (e.source === window.parent && e.data && e.data.type === 'lms:restore') lmsRestore(e.data.state);
+  });
+
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (!d || typeof d !== 'object' || d.type !== 'lesson-config') return;
+    if (e.source && e.source !== window.parent && e.source !== window) return;
+    LK.configure(d);
+  });
+
+  var ready = false;
+  function start() {
+    document.body.classList.add('lk');
+    var u = new URLSearchParams(location.search), init = {};
+    u.forEach(function (v, k) { init[k] = v; });
+    if (document.body.hasAttribute('data-lk-paged') && !('paged' in init)) init.paged = '1';
+    LK.configure(init);
+    setupParts(); LK.init(document); math(document.body);
+    ready = true; refresh();
+    post({ type: 'lesson-ready', file: fileName() });
+    post({ type: 'lms:ready' });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+/* =====================================================================
+   Lesson kit add-on: simulation steps ("Clean unify").
+   Inline after lesson-kit.js: in a script block with id "lesson-kit-sim", or appended
+   to the "lesson-kit" script block by inline_kit.py. Needs lesson-kit.js.
+   - The simulation, "What to do" and "What to notice" become one family of
+     white cards (lesson-kit-sim.css).
+   - Each step in "What to do" ticks itself when the simulation reaches the
+     state in its data-when, or when its quick-tap question (.lk-q) is tried.
+   - Each tick unlocks the "What to notice" item with the same data-after.
+   - Every .lk-sim iframe that posts {type:'sim-size', h} gets that height,
+     so the simulation never scrolls inside its frame.
+   Sim contract: the sim posts {type:'sim-state', <values>, user:true|false}
+   on every change (user:true only for the student's own changes) and
+   {type:'sim-size', h}; it answers {type:'sim-hello'} and 'lesson-config'
+   by posting both again, and may accept {type:'sim-set', <values>}.
+   Never grades: no scores, marks or points.
+   ===================================================================== */
+(function () {
+  'use strict';
+  var LK = window.LessonKit = window.LessonKit || {};
+
+  /* text (English now; Arabic can be added later) */
+  var T = LK.simText = LK.simText || {
+    done: function (a, b) { return a + ' of ' + b + ' done'; },
+    allDone: 'All done',
+    found: function (a, b) { return a + ' of ' + b; },
+    foundLabel: 'What you found',
+    locked: function (n) { return 'Finish step ' + n + ' to see this.'; },
+    nice: 'Nice work!',
+    stillToTry: 'Still to try: ',
+    and: ' and ',
+    doneSr: 'Done. '
+  };
+
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function icon(n) { return LK.icon ? LK.icon(n) : ''; }
+  function trim(s) { return String(s).trim(); }
+  function signed(v) { if (typeof v !== 'number') return v == null ? '' : String(v); return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v); }
+  function list(words) { return words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + T.and + words[words.length - 1]; }
+  function reduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+
+  /* ---------- conditions ----------
+     data-when="clause; clause; ..."  every clause must have been true at some moment
+                                      (not all at once), each time after a change by the student.
+     clause = alt | alt                any alternative.
+     alt    = test & test              all at the same moment.
+     test   = key op value             op: < <= > >= = == !=  value: a number, true, false or another key
+            | moved(key)               the key differs from its first posted value.
+     An alternative only counts on a change to one of the keys it names, so a value the
+     sim starts with (like 0) counts only once the student comes back to it. */
+  function parseWhen(s) {
+    return String(s || '').split(';').map(trim).filter(Boolean).map(function (clause) {
+      return clause.split('|').map(function (alt) { return alt.split('&').map(trim).filter(Boolean).map(parseTest); });
+    });
+  }
+  function parseTest(t) {
+    var m = /^moved\(\s*([\w.-]+)\s*\)$/.exec(t);
+    if (m) return { moved: m[1], keys: [m[1]] };
+    m = /^([\w.+−-]+)\s*(<=|>=|!=|==|=|<|>)\s*([\w.+−-]+)$/.exec(t);
+    if (!m) { console.warn('[lesson-kit-sim] cannot read condition', t); return { bad: true, keys: [] }; }
+    return { l: m[1], op: m[2], r: m[3], keys: [m[1], m[3]].filter(isKey) };
+  }
+  function isKey(tok) { return !/^[+−-]?(\d+\.?\d*|\.\d+)$/.test(tok) && tok !== 'true' && tok !== 'false'; }
+  function value(tok, st) {
+    if (/^[+−-]?(\d+\.?\d*|\.\d+)$/.test(tok)) return parseFloat(tok.replace('−', '-'));
+    if (tok === 'true') return true;
+    if (tok === 'false') return false;
+    return st[tok];
+  }
+  function test(t, st, first) {
+    if (t.bad) return false;
+    if (t.moved) return !!first && st[t.moved] != null && st[t.moved] !== first[t.moved];
+    var a = value(t.l, st), b = value(t.r, st);
+    if (a == null || b == null) return false;
+    var eq = (typeof a === 'number' && typeof b === 'number') ? Math.abs(a - b) < 1e-9 : a === b;
+    switch (t.op) {
+      case '=': case '==': return eq;
+      case '!=': return !eq;
+      case '<': return a < b;
+      case '<=': return a < b || eq;
+      case '>': return a > b;
+      case '>=': return a > b || eq;
+    }
+    return false;
+  }
+  function fill(text, st) { return String(text || '').replace(/\{([\w.-]+)\}/g, function (all, k) { return st && k in st ? signed(st[k]) : all; }); }
+
+  /* a quick-tap question counts as tried like in the core kit's "Mark as done" check */
+  function qTried(q) { return q.classList.contains('is-done') || (q.lkTries || 0) >= 2 || !!q.lkHow; }
+
+  function labelOf(box) { return box && box.querySelector(':scope > .lk-label'); }
+  function tagIn(box) {
+    var lab = labelOf(box); if (!lab) return null;
+    var t = lab.querySelector('.lk-tag');
+    if (!t) { t = el('span', 'lk-tag'); lab.appendChild(t); }
+    return t;
+  }
+
+  /* ---------- one simulation group: sim iframe + steps + notice ---------- */
+  function setupGroup(steps) {
+    if (steps.lkSimReady) return;
+    var part = steps.closest('.lk-part') || steps.parentNode;
+    var forId = steps.getAttribute('data-sim');
+    var frame = forId ? document.getElementById(forId) : part.querySelector('.lk-sim iframe');
+    var items = $all(':scope > ol > li, :scope > ul > li', steps);
+    var live = items.some(function (li) { return li.hasAttribute('data-when') || li.querySelector('.lk-q'); });
+    if (!frame && !steps.hasAttribute('data-sim-steps')) return;
+    if (!live && !steps.hasAttribute('data-sim-steps')) return;
+    steps.lkSimReady = true;
+
+    part.classList.add('lk-simpart');
+    steps.classList.add('lk-simsteps');
+    var notice = steps.getAttribute('data-notice') ? document.getElementById(steps.getAttribute('data-notice')) : part.querySelector('.lk-notice');
+
+    var g = { frame: frame, steps: [], ideas: [], first: null, last: null };
+    if (frame) frame.lkSim = g;
+
+    items.forEach(function (li, i) {
+      var s = { n: i + 1, li: li, clauses: parseWhen(li.getAttribute('data-when')), met: [], q: li.querySelector('.lk-q'), done: false };
+      s.labels = (li.getAttribute('data-labels') || '').split(';').map(trim);
+      li.classList.add('lk-simstep');
+      var body = el('div', 'lk-simstep-body');
+      while (li.firstChild) body.appendChild(li.firstChild);
+      if (!s.q) { var p = el('p', 'lk-simstep-text'); while (body.firstChild) p.appendChild(body.firstChild); body.appendChild(p); }
+      s.sr = el('span', 'lk-vh'); body.insertBefore(s.sr, body.firstChild);
+      if (s.clauses.length) {
+        s.status = el('p', 'lk-simstep-status'); s.status.setAttribute('aria-live', 'polite');
+        s.status.textContent = li.getAttribute('data-hint') || '';
+        if (!s.status.textContent) s.status.hidden = true;
+        body.appendChild(s.status);
+      }
+      var tick = el('span', 'lk-tick', '<span class="lk-tick-n">' + s.n + '</span>' + icon('check'));
+      tick.setAttribute('aria-hidden', 'true');
+      li.appendChild(tick); li.appendChild(body);
+      if (s.q) {
+        /* two short choices (Yes / No) sit side by side */
+        var opts = s.q.querySelector('.lk-opts');
+        if (opts && opts.children.length === 2 && opts.textContent.length < 40) opts.classList.add('lk-simtf');
+        var again = function () { check(g, s); };
+        s.q.addEventListener('lk-q-done', again); s.q.addEventListener('lk-q-tried', again);
+      }
+      g.steps.push(s);
+    });
+
+    if (notice) {
+      var idea = $all(':scope > ul > li, :scope > ol > li', notice);
+      if (idea.some(function (li) { return li.hasAttribute('data-after'); })) {
+        notice.classList.add('lk-simnotice');
+        var lab = labelOf(notice);
+        if (lab && !notice.getAttribute('data-label')) { var sp = lab.querySelectorAll(':scope > span'); if (sp[1]) sp[1].textContent = T.foundLabel; }
+        var ul = idea[0] && idea[0].parentNode; if (ul) ul.setAttribute('aria-live', 'polite');
+        idea.forEach(function (li) {
+          var d = { li: li, after: parseInt(li.getAttribute('data-after'), 10) || 0, html: li.innerHTML };
+          li.classList.add('lk-idea');
+          if (d.after) lock(d); else open(d, false);
+          g.ideas.push(d);
+        });
+      }
+    }
+    g.notice = notice; g.stepsBox = steps;
+    count(g);
+    hello(frame);
+  }
+
+  function lock(d) {
+    d.li.classList.remove('is-found'); d.li.classList.add('is-locked');
+    d.li.innerHTML = '<span class="lk-ico">' + icon('lock') + '</span><span>' + T.locked(d.after) + '</span>';
+  }
+  function open(d, anim) {
+    d.found = true; d.li.classList.remove('is-locked'); d.li.classList.add('is-found');
+    d.li.innerHTML = '<span class="lk-ico">' + icon('spark') + '</span><span>' + d.html + '</span>';
+    if (anim && !reduced()) { d.li.classList.remove('lk-pop'); void d.li.offsetWidth; d.li.classList.add('lk-pop'); }
+  }
+
+  function check(g, s) {
+    if (s.done) return;
+    var condOk = s.clauses.every(function (c, i) { return s.met[i]; });
+    var qOk = !s.q || qTried(s.q);
+    if (condOk && qOk) return complete(g, s);
+    if (s.status && condOk) { s.status.hidden = true; return; }   /* only the question is left */
+    if (s.status && s.clauses.length > 1 && s.met.some(Boolean)) {
+      var left = s.clauses.map(function (c, i) { return s.met[i] ? null : s.labels[i]; }).filter(Boolean);
+      if (left.length) { s.status.hidden = false; s.status.textContent = T.stillToTry + list(left) + '.'; }
+    }
+  }
+  function complete(g, s) {
+    s.done = true;
+    s.li.classList.add('is-done');
+    s.sr.textContent = T.doneSr;
+    if (s.status && s.q) s.status.hidden = true;   /* the question's own feedback already says it */
+    else if (s.status) {
+      s.status.hidden = false;
+      var txt = fill(s.li.getAttribute('data-done') || '', g.last);
+      s.status.innerHTML = '<b>' + T.nice + '</b>' + (txt ? ' ' + txt : '');
+    }
+    g.ideas.forEach(function (d) { if (!d.found && d.after === s.n) open(d, true); });
+    count(g);
+    s.li.dispatchEvent(new CustomEvent('lk-sim-step', { bubbles: true, detail: { step: s.n, all: g.steps.every(function (x) { return x.done; }) } }));
+  }
+  function count(g) {
+    var n = g.steps.filter(function (s) { return s.done; }).length, all = n === g.steps.length;
+    var t = tagIn(g.stepsBox);
+    if (t) { t.textContent = all ? T.allDone : T.done(n, g.steps.length); t.classList.toggle('is-ok', all); }
+    var locked = g.ideas.filter(function (d) { return d.after; });
+    if (g.notice && locked.length) {
+      var f = locked.filter(function (d) { return d.found; }).length, ft = tagIn(g.notice);
+      if (ft) { ft.textContent = T.found(f, locked.length); ft.classList.toggle('is-ok', f === locked.length); }
+    }
+  }
+
+  /* ---------- the sim's messages ---------- */
+  function state(g, d) {
+    var st = {};
+    Object.keys(d).forEach(function (k) { if (k !== 'type' && k !== 'user') st[k] = d[k]; });
+    if (!g.first) g.first = st;
+    var prev = g.last; g.last = st;
+    if (!d.user) return;
+    function changed(t) { return t.keys.some(function (k) { return !prev || prev[k] !== st[k]; }); }
+    g.steps.forEach(function (s) {
+      if (s.done) return;
+      s.clauses.forEach(function (c, i) {
+        if (!s.met[i] && c.some(function (alt) { return alt.some(changed) && alt.every(function (t) { return test(t, st, g.first); }); })) s.met[i] = true;
+      });
+      check(g, s);
+    });
+  }
+  function hello(f) { if (f) try { f.contentWindow.postMessage({ type: 'sim-hello' }, '*'); } catch (e) { /* ignore */ } }
+
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (!d || typeof d !== 'object' || (d.type !== 'sim-state' && d.type !== 'sim-size')) return;
+    $all('.lk-sim iframe').forEach(function (f) {
+      if (e.source !== f.contentWindow) return;
+      if (d.type === 'sim-size' && d.h > 80) { f.style.height = (Math.ceil(d.h) + 2) + 'px'; f.classList.add('lk-sim-sized'); }
+      if (d.type === 'sim-state' && f.lkSim) state(f.lkSim, d);
+    });
+  });
+
+  /* public: set up groups added later, or send values to a sim */
+  LK.initSims = function (root) {
+    root = root || document;
+    $all('.lk-steps', root).forEach(setupGroup);
+    $all('.lk-sim iframe', root).forEach(function (f) {
+      if (f.lkSimHello) return; f.lkSimHello = true;
+      f.addEventListener('load', function () { hello(f); });
+      hello(f);
+    });
+  };
+  LK.simSet = function (frame, values) { try { frame.contentWindow.postMessage(Object.assign({ type: 'sim-set' }, values || {}), '*'); } catch (e) { /* ignore */ } };
+
+  /* run after the core kit has labelled the blocks and set up the questions */
+  function boot() {
+    if (!document.body || !document.body.classList.contains('lk')) return setTimeout(boot, 30);
+    LK.initSims(document);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+</script>
+</body>
+</html>
