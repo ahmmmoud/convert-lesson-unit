@@ -115,12 +115,26 @@ def check_html(r, p, kind):
 
 def check_csv(r, p):
     try:
-        head = next(csv.reader(io.StringIO(p.read_text(encoding="utf-8-sig"))))
+        rows = list(csv.reader(io.StringIO(p.read_text(encoding="utf-8-sig"))))
     except Exception as e:  # noqa: BLE001
         r.err(p.name, f"can't read CSV ({e})")
         return
+    head = rows[0] if rows else []
     if [h.strip() for h in head] != CSV_HEADER:
         r.warn(p.name, "CSV header differs from the standard import header")
+        return
+    # questions about a text: the first shows it in full, the next ones on the same text use a collapsible block
+    seen = set()
+    for n, row in enumerate(rows[1:], start=2):
+        q = row[3] if len(row) > 3 else ""
+        m = re.search(r"\x60\x60\x60collapsible\n(.*?)\n\x60\x60\x60", q.replace("\r", ""), re.S)
+        if m:
+            if m.group(1).strip()[:120] not in seen:
+                r.warn(p.name, f"row {n}: collapsible text was never shown in full in an earlier question")
+        elif "\n---\n" in q.replace("\r", ""):
+            body = q.replace("\r", "").split("\n---\n")[0]
+            body = body.split("\n", 2)[-1] if body.startswith("Read ") else body
+            seen.add(body.strip()[:120])
 
 
 def check_folder(folder):

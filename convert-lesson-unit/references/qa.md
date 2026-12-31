@@ -36,6 +36,7 @@ Open each page at **760px** and **375px** wide (Chrome or any modern browser; he
 - [ ] Every LO page has 8 questions or fewer. Extra practice was moved to the Practice CSV and listed in the brief.
 - [ ] No open-ended questions, and no banned words.
 - [ ] The CSVs are unchanged, or every change is listed in the brief.
+- [ ] Questions about a text: the first one shows the full text then `---`, and the later ones wrap it in a ```` ```collapsible ```` block.
 
 ## Done when
 All checks pass, the brief is complete, and the report lists the files, the merges and drops (with reasons) and any open questions.

@@ -94,5 +94,41 @@ When an LO page would go over 8 questions, the extra questions become new Practi
 | numberline | `MCQ` with the values as options |
 
 - **Hint and explanation:** copy them into `hint` and `explanation` (JSON with `correct_explanation` and `incorrect_explanations`), and keep the friendly wording.
-- **Readings:** put a short excerpt (one or two paragraphs) straight in the `question` text. For questions on a full text, add the text as a parent row and point each question's `parent_id` at it. Confirm with the platform team that the importer shows parent passages, and note it under "Open questions" in the brief until it's confirmed.
+- **Readings:** questions about a text carry the text in their `question` field. Keep questions on the same text together where you can:
+  - **The first question on a text** shows it in full: a one-line instruction ("Read the text / story / two posts, then answer the question."), the word box (if any), the title, the numbered paragraphs, then a line with `---`, then the question.
+  - **Every later question on the same text** wraps the text in a collapsible block, so the student can open it again without it filling the chat. The app shows it as "Show the text: <title>". This also applies when other questions come in between.
+  - Keep the text word for word, with its paragraph numbers, so questions can say "(paragraph 2)".
+  - The English unit L-G6-T6 uses this in its Diagnostic, Practice and Exit ticket CSVs: copy that pattern.
+  - `check_v2.py` warns when a collapsible text was never shown in full in an earlier question.
+
+````
+Read the text, then answer the question.
+
+Word box: Corniche - seafront path; fronds - palm leaves.
+
+A Walk Along the Corniche
+
+1 On a cool Friday morning, Mariam walked with her grandfather …
+2 …
+
+---
+
+"The wind combed through the palm fronds" (paragraph 1). What is this phrase really telling you about the wind?
+````
+
+````
+Read the text, then answer the question.
+
+```collapsible
+Word box: Corniche - seafront path; fronds - palm leaves.
+
+A Walk Along the Corniche
+
+1 On a cool Friday morning, Mariam walked with her grandfather …
+2 …
+```
+
+Name the figure. Match each phrase to the figure of speech it uses.
+````
+  - Don't use `parent_id` for passages.
 - **Record it:** list every moved question in the brief ("LO1 · The Desert at Dawn · 8 questions → Practice CSV, rows …").
