@@ -36,7 +36,7 @@ These four units were converted by hand. Copy their patterns. Their briefs are i
   - pick the most objective summary (`mcq`)
   - sort opinion words from objective ones
   - replace the opinion word (`fill` with chips)
-- **Images:** embedded base64 images were saved as `RI-G7-T2_img_<name>.jpg`.
+- **Images:** the source's base64 images are now embedded in the pages as `data:` URIs. (The first build saved them as `RI-G7-T2_img_<name>.jpg` files; that broke the one-file rule.)
 - **Same problem as L-G6-T6:** the first build has 19 and 27 questions on its two LO pages, and 4 in the Warm-up. Keep the guided part and one reading per page, and move the rest to the Practice CSV.
 
 ## Lessons learned

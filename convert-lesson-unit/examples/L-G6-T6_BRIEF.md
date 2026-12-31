@@ -42,7 +42,7 @@ LO file content comes from the Conceptual-understanding activity (or activities)
 - **Questions:** never open-ended (turn "Explain…"/"Write…" into mcq, sort, match, fill-with-chips, order, or `reflect`). Each with hint + friendly explanation. No grading words at all: score, points, marks, graded, "not scored", "not marked", exam.
 - **Flags:** this unit's LOs are all Core, so normally nothing is flagged. If something is curriculum-specific, wrap it in `data-show-if` with any text about it inside the same element.
 - **Files:** self-contained. Start from the kit skeleton with empty `<style id="lesson-kit">` and `<script id="lesson-kit">` blocks, `<meta name="lk-file" content="...">`, `<body data-lk-subject="english" data-lk-paged>`, then run `python -I "<units folder>\_kit\inline_kit.py" <file>`. Don't copy kit CSS/JS by hand. No KaTeX.
-- No `<iframe srcdoc>`: a simulation goes in its own `_sim.html` loaded with `<iframe src>`, modelled on `_kit\sample-sim.html` and the Maths `_sim.html` files (sim-state / sim-size messages, steps that tick). No data: URI fonts. Images only JPEG/PNG/GIF/WebP (next to the HTML or inlined) or inline SVG; reuse good original figures. Extract embedded base64 images from the source into real files if needed.
+- One file per page, nothing external (only the LMS bridge). A simulation is a `<template>` in its page run by `<iframe data-sim>` (sim-state / sim-size messages, steps that tick): no `_sim.html`, no `srcdoc`. Images are embedded as `data:` URIs (JPEG/PNG/GIF/WebP) or inline SVG. No Google Fonts or CDN links, no data: URI fonts.
 - **Paging:** `lk-part` sections, 2–5 per file.
 
 ## Check before reporting

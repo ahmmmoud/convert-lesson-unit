@@ -22,7 +22,7 @@ Most old units have this shape:
 | Inquiry: heavy investigation question sets | Dropped, or 1–2 kept as quick checks | Say what was dropped in the brief |
 | Inquiry: per-LO goal, explanation, takeaway | Top of each LO page (`lk-concept` + `lk-key`) | |
 | CU: rule, explanation, worked example, check, guided practice | That LO's page, in the LO page order | A CU simulation that belongs to one LO goes into that LO page. At most 8 questions on the page |
-| CU: independent practice, extra readings, "Be the writer", transfer checks, second and third practice sets | Practice CSV, as new rows for that LO | See "Moving questions into the Practice CSV" in `structure.md`. For English, one reading with 3–4 questions stays on the LO page |
+| CU: independent practice, extra readings, "Be the writer", transfer checks, second and third practice sets | Practice CSV, as new rows for that LO | See "Moving questions" in `csv.md`. For English, one reading with 3–4 questions stays on the LO page |
 | CU: "Support and stretch" | `lk-support` / `lk-stretch` in that LO page | |
 | Practice-1 (html + csv) | Dropped | When Practice-2 covers all LOs. Otherwise merge the missing LO coverage into the Practice CSV and record it |
 | Practice-2 CSV | Practice CSV | Unchanged copy. Check it covers every LO, and report if not |
@@ -44,7 +44,7 @@ Treat each source item as "content plus intent", then pick the closest v2 home.
 | **Video** | Keep it as `lk-figure` with the video, or link to it if the app can play it. Add a 2–4 sentence summary and 1–2 quick checks. Never make a video the only way to learn a rule: write the rule as `lk-rule` too |
 | **Web page or article** | Reading text goes in word for word as `lk-reading` (with numbered paragraphs for English). The questions go beside it with `lk-split` |
 | **Question bank (any format)** | Convert it to the CSV header in `structure.md`. Diagnostic items test what students know before the lesson; Practice items cover all LOs; Exit-ticket items are short and one per LO |
-| **Game or interactive** | If it teaches the skill and works without free writing, keep it as its own `_game.html` or `_sim.html` (iframe, posts state). If not, drop it, say why, and keep its learning point as a question |
+| **Game or interactive** | If it teaches the skill and works without free writing, keep it inside its page as a `<template>` run by `<iframe data-sim>` (posts state). If not, drop it, say why, and keep its learning point as a question |
 | **Teacher answer keys or rubrics** | Use them for hints, explanations and "Show me how" steps. Never show marks |
 | **Anything else** | Take the nearest component, and add a line under "Open questions" in the brief. Never drop it silently |
 

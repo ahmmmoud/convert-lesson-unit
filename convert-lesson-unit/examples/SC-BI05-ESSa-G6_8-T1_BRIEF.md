@@ -12,9 +12,9 @@ Pages open inside the student app (grade 6–8 science), in a lesson panel about
 | 00 | `SC-BI05-ESSa-G6_8-T1_00_Lesson-Start.html` (restyled like the Maths v2 one; "Activities in this lesson" lists the new files) | A |
 | 01 | `SC-BI05-ESSa-G6_8-T1_01_Metadata.xlsx` (copy of the original + a friendly-LO-name column + the new Files sheet; do as the Maths v2 metadata did. Use the `python` that has openpyxl — not `-I`) | A |
 | 02 | `SC-BI05-ESSa-G6_8-T1_02_Diagnostic.csv` (unchanged copy) | A |
-| 03 | `SC-BI05-ESSa-G6_8-T1_03_Warm-up.html` (+ `_03_Warm-up_sim.html`): scenario (Jebel Hafeet) + wonder + connect + investigate + the Inquiry simulation with self-ticking steps + notice + key. Drop the heavy question sets; at most 1–2 quick tap checks. | A |
+| 03 | `SC-BI05-ESSa-G6_8-T1_03_Warm-up.html` (simulation inside it): scenario (Jebel Hafeet) + wonder + connect + investigate + the Inquiry simulation with self-ticking steps + notice + key. Drop the heavy question sets; at most 1–2 quick tap checks. | A |
 | 04–05 | `_04_LO1.html`, `_05_LO2.html` | B |
-| 06–07 | `_06_LO3.html`, `_07_LO4.html` (+ `_sim.html` only if the source has a sim for that LO) | C |
+| 06–07 | `_06_LO3.html`, `_07_LO4.html` | C |
 | 08 | `SC-BI05-ESSa-G6_8-T1_08_Practice.csv` (the original Practice-2 CSV; Practice 1 html+csv dropped). A: check it covers all 4 LOs and report if not. | A |
 | 09 | `SC-BI05-ESSa-G6_8-T1_09_Real-Life.html` (same content as Authentic Real-Life Contexts, kit design; optional activity) | D |
 | 10 | `SC-BI05-ESSa-G6_8-T1_10_Summary.html` (keyrules, mindmap, mistakes, examples to try, working flashcards, reveal, ican) | D |
@@ -40,7 +40,7 @@ LO file content comes from that LO's parts of Conceptual Understanding, the Inqu
 - **Questions:** never open-ended (turn "Explain…"/"Write…" into mcq, sort, match, fill-with-chips, order, or `reflect`). Each with hint + friendly explanation. No grading words at all: score, points, marks, graded, "not scored", "not marked", exam.
 - **Flags:** this unit's LOs are all Core, so normally nothing is flagged. If something is curriculum-specific, wrap it in `data-show-if` with any text about it inside the same element.
 - **Files:** self-contained. Start from the kit skeleton with empty `<style id="lesson-kit">` and `<script id="lesson-kit">` blocks, `<meta name="lk-file" content="...">`, `<body data-lk-subject="science" data-lk-paged>`, then run `python -I "<units folder>\_kit\inline_kit.py" <file>`. Don't copy kit CSS/JS by hand. Science needs no KaTeX unless the source has formulas.
-- No `<iframe srcdoc>`: a simulation goes in its own `_sim.html` loaded with `<iframe src>`, modelled on `_kit\sample-sim.html` and the Maths `_sim.html` files (sim-state / sim-size messages, steps that tick). No data: URI fonts. Images only JPEG/PNG/GIF/WebP (next to the HTML or inlined) or inline SVG; reuse good original figures. Extract embedded base64 images from the source into real files if needed.
+- One file per page, nothing external (only the LMS bridge). A simulation is a `<template>` in its page run by `<iframe data-sim>` (sim-state / sim-size messages, steps that tick): no `_sim.html`, no `srcdoc`. Images are embedded as `data:` URIs (JPEG/PNG/GIF/WebP) or inline SVG. No Google Fonts or CDN links, no data: URI fonts.
 - **Paging:** `lk-part` sections, 2–5 per file.
 
 ## Check before reporting

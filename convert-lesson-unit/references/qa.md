@@ -8,7 +8,8 @@ It checks:
 - file names and the 00–03 numbering
 - that a Diagnostic exists and is the first activity
 - that every HTML page has the kit blocks filled, `lk-file` meta and a subject
-- no `srcdoc`, `data:` fonts, local CSS/JS links or unsupported image formats
+- nothing external and no separate files: no links to fonts, CDNs, websites or other files, no image or `_sim.html` files, no `srcdoc`, no `data:` fonts, no TeX left (it must be MathML)
+- every CSV row follows `csv.md`: type, options, answer, explanation, difficulty, points, marking scheme, LO ids, empty `image_path`
 - no banned words in the HTML
 - path chips that start with Diagnostic and have exactly one current step
 - question counts: LO pages above 8 questions get a warning, above 12 an error; a Warm-up above 3 gets a warning
@@ -20,7 +21,8 @@ Fix every **ERROR**. Read every **WARN**, and either fix it or explain it in the
 Open each page at **760px** and **375px** wide (Chrome or any modern browser; headless is fine):
 - [ ] No console errors.
 - [ ] No sideways scroll, apart from wide tables inside their own scroll box.
-- [ ] KaTeX renders (no raw `\(` left).
+- [ ] Maths shows as MathML (no raw `\(` left), and nothing loads from outside: DevTools › Network lists only the page (and `blob:` for simulations).
+- [ ] Every simulation runs inside its page, and its steps tick.
 - [ ] Every question can be answered right and wrong. Hints open, and "Show me how" works where there are steps.
 - [ ] Part pills page through. The last part shows "Mark as done".
 - [ ] Simulations and games load in their iframe, post their state, and the steps tick.

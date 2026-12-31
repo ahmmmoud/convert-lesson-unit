@@ -10,7 +10,7 @@ Lesson pages run inside the student app in an iframe. Each page is one self-cont
 | `lesson-kit.js` | All behaviour; `window.LessonKit` |
 | `lesson-kit-sim.css` / `lesson-kit-sim.js` | Add-on: simulation steps that tick themselves (see "Simulation steps") |
 | `inline_kit.py` | Copies the kit and the add-on into a lesson |
-| `sample-sim.html` | How a simulation file looks |
+| `sample-sim.html` | The code that goes inside a simulation `<template>` |
 | `../components.html` | Every component, live. Read its source for examples. |
 | `COMPONENTS.md` | Where each old component went |
 
@@ -24,13 +24,7 @@ Lesson pages run inside the student app in an iframe. Each page is one self-cont
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="lk-file" content="MA-BI01-NSd-G6-T4_LO1.html">   <!-- name sent to the app -->
 <title>LO 1 · Signed numbers show direction</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<!-- only if the page has math: -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<!-- no font, CDN or file links: the page is one file -->
 <style id="lesson-kit"></style>
 </head>
 <body data-lk-paged>            <!-- data-lk-paged = one part at a time, with "Part 1, Part 2 …" pills like the app reader -->
@@ -54,19 +48,20 @@ python -I scripts/inline_kit.py path/to/lesson.html
 
 Rules:
 
-- **Self-contained:** no local CSS or JS links. The only external loads are Inter and KaTeX from the CDNs above.
-- **No data-URI fonts.**
+- **One file, nothing external.** No CSS, JS, font, image or page links, local or on the web. The only way out of the page is the LMS bridge (§ "Talking to the app"). `check_v2.py` reports anything else.
+- **Fonts:** the kit asks for Inter and falls back to the system font. Don't link Google Fonts, and don't embed fonts as `data:` URIs.
 - **Images:**
-  - JPEG, PNG, GIF and WebP images, or inline `<svg>`. Keep image files next to the HTML, or inline them.
-  - No other image formats.
-- **Simulations:**
-  - Each simulation is its own `.html` file, loaded with `<iframe src>`.
-  - **Never** use `srcdoc`.
-  - Copy the pattern in `sample-sim.html`: the sim reads `?subject` / `?accent` and listens for `lesson-config`.
+  - JPEG, PNG, GIF or WebP, embedded as a `data:` URI (`<img src="data:image/jpeg;base64,…" alt="…">`), or inline `<svg>`.
+  - No image files next to the page, and no other formats. `embed_assets.py` embeds image files for you.
+- **Simulations and games:**
+  - The simulation's code sits in the same page, in a `<template id="sim-…">`, and runs in `<iframe data-sim="sim-…">`. The kit loads it from a blob URL, so it keeps its own styles and ids.
+  - **Never** use `srcdoc`, and never a separate `_sim.html` in the finished unit. While building, a sim can be its own file; `embed_assets.py` moves it into the page.
+  - Copy the pattern in `sample-sim.html`: the sim listens for `lesson-config` (which carries `subject`) and posts `sim-state` / `sim-size`.
 - **Math:**
-  - Write `\( … \)` inline and `$$ … $$` for display. Don't use single `$`, because it clashes with money.
+  - Write `\( … \)` inline and `$$ … $$` for display while building. Don't use single `$`, because it clashes with money.
   - In JSON, escape the backslashes: `"\\(-5\\)"`.
   - Don't put `^\circ` after `\,`. Write `−5 °C` as plain text.
+  - Before you finish, run `node scripts/tex_to_mathml.js <page>`. It turns the TeX into MathML, which browsers show without KaTeX or any download.
 - **Minus sign:** in plain text, use `−` (U+2212).
 
 ## 2. Components (one class per block; the kit adds the icon and label)
@@ -87,7 +82,7 @@ Every component is a plain app card (white, or a soft tint) with an icon and a l
 | `lk-opening` | Think about it | soft accent panel | one `div.lk-q`, only when the warm-up really needs a question |
 | `lk-connect` | How this fits the lesson | canvas card, link icon | `p`, optional `ol.lk-path > li` (`aria-current="step"` on this LO) |
 | `lk-investigate` | Question to investigate | white card, larger text | `p` |
-| `lk-sim` | Try the simulation | canvas panel | optional `ul.lk-changes > li`, `iframe src="sim-x.html" title="…" data-height="560"` |
+| `lk-sim` | Try the simulation | canvas panel | optional `ul.lk-changes > li`, `iframe data-sim="sim-x" title="…" data-height="560"`, then `template#sim-x` with the sim's styles, markup and script |
 | `lk-steps` | What to do | numbered steps on a thin line | `ol > li` |
 | `lk-notice` | What to notice | white card, accent dots | `ul > li` |
 | `lk-goal` | Your goal | accent tint, target icon | one `p` "I can …" |
@@ -137,7 +132,12 @@ conditions, the add-on (`lesson-kit-sim.css` / `.js`) makes them one family of w
 ```html
 <div class="lk-sim">
   <ul class="lk-changes" aria-label="What you can change"><li>Account A: −150 to +50</li></ul>
-  <iframe src="X_sim.html" title="Simulation: …" data-height="480"></iframe>
+  <iframe data-sim="sim-lo5" title="Simulation: …" data-height="480"></iframe>
+  <template id="sim-lo5">
+    <style>/* the sim's own styles */</style>
+    <div class="wrap">…the sim's markup…</div>
+    <script>/* the sim's code: posts sim-state and sim-size to parent */</script>
+  </template>
 </div>
 <div class="lk-steps"><ol>
   <li><div class="lk-q" data-type="mcq"><script type="application/json">
@@ -169,7 +169,7 @@ conditions, the add-on (`lesson-kit-sim.css` / `.js`) makes them one family of w
 - **Events:** each tick fires `lk-sim-step` (`detail: {step, all}`) on the `li`. `LessonKit.initSims(root)` sets up blocks added later. `LessonKit.simSet(iframe, {a: -75})` sends values to a sim.
 - **Text:** `LessonKit.simText` holds the add-on's words.
 
-**The sim file's side** (see `sample-sim.html`):
+**The sim's side** (the code inside the `<template>`; see `sample-sim.html`):
 
 | Message | Direction | When |
 |---|---|---|

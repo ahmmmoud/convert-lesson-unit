@@ -16,10 +16,17 @@ The originals are never edited. The output goes into a new folder, `<unit code> 
 3. **One order for every unit:** Lesson Start, Diagnostic, Warm-up, one page per learning outcome (LO), Practice, Real-life, Summary, Exit ticket. Leave out only what the source really doesn't have.
 4. **Respect the subject.** Build only what the source supports. Never invent filler, a simulation or a real-life page just to match another subject.
 5. **LO pages teach; practice lives in the Practice CSV.** An LO page has 3–5 guided questions and **8 at most**, readings included. Independent practice, extra readings, "Be the writer" tasks and transfer checks become Practice CSV rows for that LO.
-6. **Questions are interactive, never open-ended.** Use the kit's types: mcq, multi, tf, order, match, fill with chips, sort, numberline, and reflect for opinions. There are no free-text boxes.
+6. **On the pages, questions are interactive, never open-ended.** Use the kit's types: mcq, multi, tf, order, match, fill with chips, sort, numberline, and reflect for opinions. There are no free-text boxes. The CSVs follow the app's import format, which does allow `Open Ended Question` rows (see `references/csv.md`).
 7. **No grading words.** Never write score, points, marks, graded, "not scored", "not marked" or exam. The platform helps; it doesn't grade.
 8. **Everything comes from the kit.** Every block uses its kit class (`lk-*`), copied from `assets/components.html`. Never hand-write CSS or JavaScript for something the kit already has.
-9. **Self-contained files.** The kit is inlined with `scripts/inline_kit.py`. There's no `srcdoc` and no `data:` fonts. A simulation goes in its own `_sim.html` file, loaded with `<iframe src>`. Images are JPEG, PNG, GIF, WebP or inline SVG.
+9. **One file per page, nothing external.** Each HTML page is complete on its own. The only way out of a page is the app's LMS bridge (`lms:*` messages).
+   - The kit is inlined (`scripts/inline_kit.py`).
+   - Images are embedded as `data:` URIs (JPEG, PNG, GIF, WebP) or inline SVG. No image files.
+   - A simulation or game is a `<template>` in its page, run by `<iframe data-sim>`. No `_sim.html` files and no `srcdoc`.
+   - No Google Fonts, no CDN, no links to other files. Inter is used if the device has it, else the system font. No `data:` fonts.
+   - Maths is MathML, made from TeX by `scripts/tex_to_mathml.js`. No KaTeX CDN.
+   - `scripts/embed_assets.py` does the images and simulations for you.
+13. **CSVs follow the import format.** Types, options, answers, explanations and the collapsible text pattern are in `references/csv.md`. `image_path` stays empty.
 10. **Short, simple sentences.** Write for the grade. Rewrite for clarity, never change the meaning. Reading texts stay word for word.
 11. **One brief is the contract.** Write `_BRIEF.md` before building. Every file, LO name and decision lives there, and every builder follows it.
 12. **Check before you report.** Run `scripts/check_v2.py` and open every page at 760px and 375px.
@@ -35,15 +42,18 @@ The originals are never edited. The output goes into a new folder, `<unit code> 
 | `references/components-inventory.md` | The component-by-component mapping worked out on the first three units |
 | `references/design.md` | The shared visual rules (icons, radii, type, buttons, options, feedback) |
 | `references/source-tags.md` | Optional review tags that show where every block came from (Kept / Edited / New and Moved / Edited / Removed) |
+| `references/csv.md` | The CSV import format: columns, each question type, marking schemes, texts with the collapsible block, moving questions into Practice |
 | `references/qa.md` | The checklist and the "done when" list |
 | `references/examples.md` | Decisions made on real units (Maths, Science, two English units): copy these patterns |
 | `references/brief-template.md` | The `_BRIEF.md` template |
 | `assets/components.html` | Every component, live. Open it in a browser, and copy markup from its source |
-| `assets/kit/` | `lesson-kit.css/.js`, the simulation add-on, and `sample-sim.html` |
+| `assets/kit/` | `lesson-kit.css/.js`, the simulation add-on, and `sample-sim.html` (the code that goes inside a simulation `<template>`) |
 | `assets/tags/` | The source-tag style and script |
 | `scripts/inline_kit.py` | Inlines the kit into a page. Run it last, and again after any kit change |
 | `scripts/inject_tags.py` | Adds the source-tag style and script to a page |
-| `scripts/check_v2.py` | Static checks for a v2 folder (naming, order, banned words, srcdoc, fonts, kit blocks, path chips) |
+| `scripts/embed_assets.py` | Embeds images and simulation files into their pages, and removes font and CDN links |
+| `scripts/tex_to_mathml.js` | Turns TeX maths into MathML (Node; `npm install katex@0.16` once in `scripts/`) |
+| `scripts/check_v2.py` | Static checks for a v2 folder: naming, order, Diagnostic first, question counts, banned words, anything external or left as a separate file, TeX left over, kit blocks, path chips, and every CSV rule |
 
 ## Workflow
 
@@ -80,15 +90,18 @@ Build them in order: Lesson Start, Diagnostic, Warm-up, LO pages, Practice, Real
 - Fill each page with content from the source, following the brief's mapping.
 - Put 2 to 5 `lk-part` sections in each page, and set `data-lk-paged` on `<body>`.
 - Each LO page opens with `lk-connect`: one or two sentences on how it links to the previous step, then the path chips. The chips start with **Diagnostic**, then **Warm-up**, then each LO's chip label, then **Practice**. Mark the current one with `aria-current="step"`.
-- Copy the CSVs (Diagnostic, Practice, Exit ticket) unchanged unless the brief says otherwise. Their format is described in `references/structure.md`.
+- Copy the CSVs (Diagnostic, Practice, Exit ticket), then make them follow `references/csv.md`. List every change in the brief.
+- While building, an image or simulation can be its own file. Step 7 embeds it.
 - If several builders or agents work in parallel, give each its own files and the same brief. Nobody edits another builder's files, the kit or the originals.
 
-### 7. Inline the kit and add tags
+### 7. Make every page one file
 ```
+python -I scripts/embed_assets.py "<output>/<file>.html" ...    # images and simulations into the page, font/CDN links out
+node scripts/tex_to_mathml.js "<output>/<file>.html" ...        # maths pages only
 python -I scripts/inline_kit.py "<output>/<file>.html" ...
-python -I scripts/inject_tags.py "<output>/<file>.html" ...   # only if review tags are wanted
+python -I scripts/inject_tags.py "<output>/<file>.html" ...    # only if review tags are wanted
 ```
-Re-run `inline_kit.py` as the last step, and again after any kit change.
+Then delete the image and `_sim.html` files that were embedded. Re-run `inline_kit.py` after any kit change.
 
 ### 8. Check
 ```
@@ -97,7 +110,7 @@ python -I scripts/check_v2.py "<output folder>"
 Fix every error. Then go through `references/qa.md`:
 - Open every page in a browser at 760px and 375px.
 - Answer every question right once and wrong once.
-- Check there's no sideways scroll, no console errors, and that maths renders.
+- Check there's no sideways scroll, no console errors, that maths renders and the simulations run, and that the page loads nothing from outside (DevTools › Network shows only the page).
 
 ### 9. Report
 Give a short report: the files made, what was merged or dropped and why, and anything you were unsure about. Point to `_BRIEF.md` for the details.
@@ -111,9 +124,10 @@ Give a short report: the files made, what was merged or dropped and why, and any
 | Heavy question sets in the Inquiry or Warm-up | Turn the opening question into an `lk-wonder` prompt. Keep one quick tap check after the simulation (two at most). Move the rest to Practice or drop them |
 | Open-ended "Explain…" or "Write…" prompt | Turn it into mcq, order, sort, fill-with-chips or reflect (see `writing-and-questions.md`) |
 | A simulation covers several LOs | Keep it in the Warm-up, and let each LO page point back to it |
-| A simulation belongs to one LO | Put it in that LO page as `lk-sim` with its own `_sim.html` |
+| A simulation belongs to one LO | Put it in that LO page as `lk-sim`, with the simulation in a `<template>` in the same page |
 | Curriculum-only content (UK or US) | Wrap it, and any text about it, in `data-show-if="curriculum=UK"` |
-| Embedded base64 images | Save them as real files: `<unit>_img_<name>.<ext>` |
+| Source images (files or base64) | Embed them in the page as `data:` URIs. Never leave an image file next to the page |
+| The source links to a website or a file | Copy what the student needs into the page. If it can't be copied, drop the link and say so in the brief |
 | Something fits nowhere | Choose the closest component, and list it under "Open questions" in the brief |
 
 ## Updating this skill

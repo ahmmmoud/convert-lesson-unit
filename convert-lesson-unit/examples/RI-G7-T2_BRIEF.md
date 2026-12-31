@@ -16,7 +16,7 @@ So v2 has **two LO files**, one per section (not five). Every source file (Warm-
 
 ## What this subject does NOT have (don't force it)
 No simulation, no worked-example stepper, no number line, no Authentic Real-Life Contexts file, no metadata xlsx, no Practice-1/2 html, no Lesson-Start source (don't invent one). English uses readings: `lk-reading`, `lk-split` (reading + questions side by side), `lk-concept`, `lk-rule` + `lk-table`, `lk-vocab`, `lk-key`, `lk-example data-all`, `lk-practice`, `lk-mistake`.
-The Warm-up has a game ("Headline Auction"). If it works well and teaches the skill, keep it as its own file `RI-G7-T2_03_Warm-up_game.html` loaded with `<iframe src>` (modelled on `_kit\sample-sim.html`: posts sim-state / sim-size, steps tick). If it is weak or needs open writing, drop it and say why.
+The Warm-up has a game ("Headline Auction"). If it works well and teaches the skill, keep it inside the Warm-up as a `<template>` run by `<iframe data-sim>` (modelled on `sample-sim.html`: posts sim-state / sim-size, steps tick). If it is weak or needs open writing, drop it and say why.
 
 ## Files in v2
 
@@ -47,7 +47,7 @@ LO file content comes from that section of the Conceptual-understanding file (Ru
 - **Content:** keep the original texts, facts and examples accurate (the reading texts word for word, with paragraph numbers). Rewrite instructions and explanations for clarity only, in short, simple sentences.
 - **Questions:** never open-ended. Each with hint + friendly explanation. No grading words at all: score, points, marks, graded, "not scored", "not marked", exam.
 - **Files:** self-contained. Start from the kit skeleton with empty `<style id="lesson-kit">` and `<script id="lesson-kit">` blocks, `<meta name="lk-file" content="...">`, `<body data-lk-subject="english" data-lk-paged>`, then run `python -I "<units folder>\_kit\inline_kit.py" <file>`. Don't copy kit CSS/JS by hand. No KaTeX.
-- No `<iframe srcdoc>`. No data: URI fonts. Images only JPEG/PNG/GIF/WebP (next to the HTML, named `RI-G7-T2_img_<name>.<ext>`) or inline SVG; reuse good original figures. Extract embedded base64 images from the source into real files if needed.
+- One file per page, nothing external (only the LMS bridge). No `srcdoc`, no data: URI fonts, no Google Fonts or CDN links. Images are embedded as `data:` URIs (JPEG/PNG/GIF/WebP) or inline SVG; reuse good original figures. Keep the source's base64 images embedded, never as separate files.
 - **Paging:** `lk-part` sections, 2–5 per file.
 
 ## Check before reporting

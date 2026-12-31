@@ -37,7 +37,7 @@ The kit names are the classes in `lesson-kit.css` and `lesson-kit.js`. `componen
 | 9 | "Link to the lesson" card | MA/SC Inq part 2 | Bridge from warm-up to LOs | `lk-connect` with `data-label="Link to the lesson"` | |
 | 10 | "Question to investigate" card | MA/SC Inq | The inquiry question | `lk-investigate` | |
 | 11 | "What you can change" card | MA Inq | Simulation controls | `ul.lk-changes` inside `lk-sim` | |
-| 12 | Simulation (`.card.simcard iframe.simframe`, srcdoc) + description | MA/SC Inq; MA CU ("Interactive") | Explore | `lk-sim` with `<iframe src="sim-….html">` | srcdoc is not allowed. Each sim is its own file. |
+| 12 | Simulation (`.card.simcard iframe.simframe`, srcdoc) + description | MA/SC Inq; MA CU ("Interactive") | Explore | `lk-sim` with `<iframe data-sim>` + `<template>` in the same page | No srcdoc and no separate sim file. |
 | 13 | "What to do" / SC "Steps" list | MA/SC Inq | Instructions | `lk-steps` | SC's six-step outline mapped to LOs fits here. |
 | 14 | "What you should notice" (`.wxcard`) + `.rule` "Rule:" | MA Inq | Observations, then the rule | `lk-notice` + `lk-rule` | |
 | 15 | Per-LO "Explanation" (`.wxcard .wx` = `.wq` title, `.ww` text, `.wa` "Example") | MA/SC Inq parts 4+ | Mini explanations with an example | `lk-concept` (h3 + p + `p.lk-eg`) | Moves into the LO explanation file. |
@@ -81,7 +81,7 @@ The kit names are the classes in `lesson-kit.css` and `lesson-kit.js`. `componen
 | 53 | "Link back to the essential question" (`.ix-reveal` "Think first, then reveal the answer") | EN Sum act. 4 | Retrieval | `lk-reveal` | |
 | 54 | "Task complete!" banner (`.complete`) | all | End | `lk-finish` (posts `lesson-progress`, done) | |
 | 55 | Dirham symbol (`svg.dhs`) | MA CU, RL | Currency | `svg.lk-dirham` (inline path; see components.html) | |
-| 56 | Math (KaTeX with embedded fonts, MathML) | MA all | Formulas | `\( … \)` / `$$ … $$`, rendered from the CDN | No data-URI fonts. |
+| 56 | Math (KaTeX with embedded fonts, MathML) | MA all | Formulas | `\( … \)` / `$$ … $$` while building, then MathML (`tex_to_mathml.js`) | No CDN, no data-URI fonts. |
 | 57 | Lesson-Start page ("Today you will", "Activities in this lesson") | all units | Lesson overview | not in the kit (the app shows it); its "Today you will" lines are the friendly LO names | Use them for `lk-goal` and the metadata. |
 | 58 | Practice-1 html | MA/SC P1 | Practice | **dropped** (per the user) | |
 | 59 | Practice-2 html | MA/SC P2 | Practice | Becomes the practice CSV (not HTML) | |

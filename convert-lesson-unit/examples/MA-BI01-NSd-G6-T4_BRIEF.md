@@ -13,8 +13,8 @@ These pages open inside the student app (InstrucTwin AI tutor, grade 6), in a le
 | 00 | `MA-BI01-NSd-G6-T4_00_Lesson-Start.html` | A |
 | 01 | `MA-BI01-NSd-G6-T4_01_Metadata.xlsx` (copy of the original plus the new LO names and the new file list) | A |
 | 02 | `MA-BI01-NSd-G6-T4_02_Diagnostic.csv` (unchanged copy) | A |
-| 03 | `MA-BI01-NSd-G6-T4_03_Warm-up.html` (+ `MA-BI01-NSd-G6-T4_03_Warm-up_sim.html` if there is a simulation) | A |
-| 04–08 | `MA-BI01-NSd-G6-T4_04_LO1.html` … `MA-BI01-NSd-G6-T4_08_LO5.html` (+ `_sim.html` files if needed) | B (LO1–LO2), C (LO3–LO5) |
+| 03 | `MA-BI01-NSd-G6-T4_03_Warm-up.html` (a simulation sits inside it as a `<template>`) | A |
+| 04–08 | `MA-BI01-NSd-G6-T4_04_LO1.html` … `MA-BI01-NSd-G6-T4_08_LO5.html` | B (LO1–LO2), C (LO3–LO5) |
 | 09 | `MA-BI01-NSd-G6-T4_09_Practice.csv` (the original Practice-2 CSV; Practice 1 is dropped) | A |
 | 10 | `MA-BI01-NSd-G6-T4_10_Real-Life.html` | D |
 | 11 | `MA-BI01-NSd-G6-T4_11_Summary.html` | D |
@@ -48,9 +48,9 @@ Each LO file's `lk-connect` "How this fits the lesson" path chips read: Warm-up 
 - **Files**
   - Self-contained: each file inlines the kit with the empty `<style id="lesson-kit">` and `<script id="lesson-kit">` blocks, then `python -I "<units folder>\_kit\inline_kit.py" <file>`. Re-run it last; the kit's visuals are being refreshed in parallel, so don't copy kit CSS into your file.
   - Add `<meta name="lk-file" content="...">` and `<body data-lk-subject="math">`.
-  - No `<iframe srcdoc>`: a simulation goes in its own `_sim.html` file loaded with `<iframe src>`, modelled on `_kit\sample-sim.html`.
+  - One file per page, nothing external: a simulation is a `<template>` in its page run by `<iframe data-sim>` (no `_sim.html`, no `srcdoc`), modelled on `sample-sim.html`.
   - No fonts as data: URIs. Only JPEG/PNG/GIF/WebP or inline SVG images; reuse the original SVG figures where they are good.
-  - KaTeX comes from the jsdelivr CDN, as in the kit.
+  - Maths is written as TeX, then turned into MathML with `tex_to_mathml.js`. No KaTeX CDN.
 - **Paging:** use `lk-part` sections (2–5 per file), paged by default (`data-lk-paged` on body).
 
 ## Check before reporting
@@ -59,7 +59,7 @@ Each LO file's `lk-connect` "How this fits the lesson" path chips read: Warm-up 
   - Use 760px and 375px widths, and screenshot small (JPEG).
 - Confirm:
   - no console errors
-  - KaTeX renders
+  - Maths renders as MathML
   - every question can be answered right and wrong
   - no sideways scroll
   - no grading words (grep for score|points|marks|graded)

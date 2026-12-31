@@ -1147,13 +1147,22 @@
 
   /* ---------- simulations get the same config ---------- */
   function forwardToSims() {
-    $all('.lk-sim iframe').forEach(function (f) { try { f.contentWindow.postMessage(Object.assign({ type: 'lesson-config' }, config), '*'); } catch (e) { } });
+    $all('.lk-sim iframe').forEach(function (f) { try { f.contentWindow.postMessage(Object.assign({ type: 'lesson-config', subject: document.body.getAttribute('data-lk-subject') || undefined }, config), '*'); } catch (e) { } });
   }
   function setupSims(root) {
     $all('.lk-sim iframe', root).forEach(function (f) {
       if (f.lkReady) return; f.lkReady = true;
       if (f.getAttribute('data-height')) f.style.setProperty('--lk-sim-h', f.getAttribute('data-height') + 'px');
       f.addEventListener('load', forwardToSims);
+      /* The simulation lives in this same file, in <template id="…"> named by data-sim.
+         It runs in its own frame (its styles and ids stay apart from the page), from a
+         blob URL: no separate file, no srcdoc, nothing external. */
+      var tpl = f.getAttribute('data-sim') && document.getElementById(f.getAttribute('data-sim'));
+      if (tpl && !f.getAttribute('src')) {
+        var doc = '<!DOCTYPE html><html lang="' + (document.documentElement.lang || 'en') + '"><head><meta charset="utf-8">' +
+          '<meta name="viewport" content="width=device-width, initial-scale=1"></head><body>' + tpl.innerHTML + '</body></html>';
+        f.src = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
+      }
     });
   }
 
