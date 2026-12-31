@@ -41,7 +41,7 @@ Every question has a `hint` and an `explain`. Add `steps` ("Show me how") where 
 
 ## How many questions
 - **Warm-up:** an `lk-wonder` prompt, and one quick check after the simulation.
-- **LO page:** about 3–5 guided questions. The first 2 show, and the rest are optional. Extra-help and challenge questions go last.
+- **LO page:** 3–5 guided questions. The first 2 show, and the rest are optional. Extra-help and challenge questions go last. **8 questions at most on the whole page**, readings included. Everything beyond that goes to the Practice CSV (see `structure.md`). `check_v2.py` warns above 8 and fails above 12.
 - **Real-life:** a few task questions.
 - **Summary:** "Examples to try" (3–5), flashcards, and the "I can" check.
 - The Diagnostic, Practice and Exit ticket sets come from the CSVs.

@@ -23,7 +23,8 @@ These four units were converted by hand. Copy their patterns. Their briefs are i
 - **This subject has no** simulation, scenario photo, worked-example stepper, number line, Real-life file, metadata or Practice html. None of them were invented.
 - **Files:** 00 Lesson Start · 02 Diagnostic · 03 Warm-up · 04–08 LO1–LO5 · 09 Practice · 10 Summary · 11 Exit ticket. There's no 01.
 - **Warm-up:** the inquiry question as `lk-wonder`, then the explore pairs as short `lk-reading` comparisons, with 1–2 quick checks.
-- **LO pages:** readings with numbered paragraphs in `lk-split`, the rule cards plus a reference `lk-table`, "Be the writer" as `lk-practice`, and the independent transfer as a final `lk-practice` without hints.
+- **LO pages: don't copy the first build.** It kept all of the source's Conceptual Understanding practice on the LO pages: two or three readings, "Be the writer" and an independent transfer check, 18–27 questions per page. That is too heavy, and it reads as several practice tabs.
+- **The right pattern:** rule cards and a reference `lk-table`, then common mistake and remember, then 3–5 guided questions, then **one** reading in `lk-split` with 3–4 questions. That's 8 questions at most. The other readings, "Be the writer" and the transfer check go to the Practice CSV as new rows for that LO.
 - **Inline items:** select or drag-word items became `fill` with chips. "Tick one box for each phrase" became `sort` or several `mcq`.
 
 ## English: RI-G7-T2, "Central ideas and objective summary" (Grade 7)
@@ -36,10 +37,12 @@ These four units were converted by hand. Copy their patterns. Their briefs are i
   - sort opinion words from objective ones
   - replace the opinion word (`fill` with chips)
 - **Images:** embedded base64 images were saved as `RI-G7-T2_img_<name>.jpg`.
+- **Same problem as L-G6-T6:** the first build has 19 and 27 questions on its two LO pages, and 4 in the Warm-up. Keep the guided part and one reading per page, and move the rest to the Practice CSV.
 
 ## Lessons learned
 - Decide the LO grouping from how the source teaches, not from the outcome count.
 - Write "what this unit doesn't have" in the brief before building. It stops filler.
-- Copy the CSVs unchanged, and put the effort into the HTML pages.
+- Copy the CSVs unchanged, except to add rows moved from LO pages, and put the effort into the HTML pages.
+- An LO page teaches. If it has more than 8 questions, the extra ones belong in the Practice CSV.
 - Give parallel builders separate files and one brief. It kept four builders consistent.
 - Diagnostic is always the first activity. The Lesson Start path and every set of path chips begin with it.

@@ -21,7 +21,8 @@ Most old units have this shape:
 | Inquiry: scenario, image, hook question, simulation | 03 Warm-up | The hook question becomes an `lk-wonder` prompt. The simulation, with steps that tick themselves, then one quick check |
 | Inquiry: heavy investigation question sets | Dropped, or 1–2 kept as quick checks | Say what was dropped in the brief |
 | Inquiry: per-LO goal, explanation, takeaway | Top of each LO page (`lk-concept` + `lk-key`) | |
-| CU: rule, explanation, worked example, check, guided and independent practice | That LO's page, in the LO page order | A CU simulation that belongs to one LO goes into that LO page |
+| CU: rule, explanation, worked example, check, guided practice | That LO's page, in the LO page order | A CU simulation that belongs to one LO goes into that LO page. At most 8 questions on the page |
+| CU: independent practice, extra readings, "Be the writer", transfer checks, second and third practice sets | Practice CSV, as new rows for that LO | See "Moving questions into the Practice CSV" in `structure.md`. For English, one reading with 3–4 questions stays on the LO page |
 | CU: "Support and stretch" | `lk-support` / `lk-stretch` in that LO page | |
 | Practice-1 (html + csv) | Dropped | When Practice-2 covers all LOs. Otherwise merge the missing LO coverage into the Practice CSV and record it |
 | Practice-2 CSV | Practice CSV | Unchanged copy. Check it covers every LO, and report if not |

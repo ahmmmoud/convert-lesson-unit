@@ -45,12 +45,12 @@ Use this order, leaving out what the source doesn't support:
 4. `lk-concept`, with `lk-figure` / `lk-numline` where useful.
 5. `lk-rule` (with `lk-table` when there is one).
 6. `lk-example`: worked examples (steps, or `data-all` for a recap).
-7. `lk-practice`: guided exercises, about 3–4 questions, each with a hint and a friendly explanation.
+7. `lk-practice`: guided exercises, 3–5 questions, each with a hint and a friendly explanation. **The whole LO page has 8 questions at most**, counting every `lk-practice`, reading and check on it.
 8. `lk-mistake`: the common mistake.
 9. `lk-remember` / `lk-key`.
 10. Optional: `lk-support` (Extra help) and `lk-stretch` (Challenge). For English, `lk-reading` and `lk-split` (the reading beside the questions).
 
-Independent practice from the source can end the page as a final `lk-practice` without hints. A self-assessment ("Not yet / Almost / Yes") becomes `lk-ican`.
+**LO pages teach; practice lives in the Practice CSV.** The source's independent practice, extra readings, "Be the writer" tasks, transfer checks and second or third practice sets **don't** go in the LO page. They go to the Practice CSV (see below). For English, keep **one** short reading (`lk-split`) with 3–4 questions as the page's guided practice, and send the other readings to the Practice CSV. A self-assessment ("Not yet / Almost / Yes") becomes `lk-ican`.
 
 ### Real-life
 `lk-context` (the situation), `lk-table` (the data), `lk-practice` ("The task"), `lk-reflect`. Keep the source's context, and say when the page is optional.
@@ -77,3 +77,22 @@ Header: `id,parent_id,alternative_of_id,question,type,options,answer,hint,explan
 - Maths uses `$…$` in the CSVs (the app renders it).
 - The `marking_scheme` and `points` columns are part of the import format: keep them as they are. Never show their words to students.
 - Copy CSVs unchanged by default. If the brief asks for changes (for example adding missing LO coverage), keep the same header, and list every changed row in the brief.
+
+## Moving questions into the Practice CSV
+When an LO page would go over 8 questions, the extra questions become new Practice CSV rows. Nothing is dropped.
+- **Where:** add them after the existing rows, grouped by LO.
+- **id:** `<CODE>-P-LO<n>-Q<k>`. Fill `learning_outcome_ids` with that LO.
+- **Types:** use only the importer's types.
+
+| Kit question | CSV `type` |
+|---|---|
+| mcq, multi | `MCQ` |
+| tf | `True/False` |
+| match, sort (two groups) | `Matching` |
+| fill | `Fill-in-the-Blank` |
+| order | `MCQ` (pick the right order), or keep it as a guided question on the LO page |
+| numberline | `MCQ` with the values as options |
+
+- **Hint and explanation:** copy them into `hint` and `explanation` (JSON with `correct_explanation` and `incorrect_explanations`), and keep the friendly wording.
+- **Readings:** put a short excerpt (one or two paragraphs) straight in the `question` text. For questions on a full text, add the text as a parent row and point each question's `parent_id` at it. Confirm with the platform team that the importer shows parent passages, and note it under "Open questions" in the brief until it's confirmed.
+- **Record it:** list every moved question in the brief ("LO1 · The Desert at Dawn · 8 questions → Practice CSV, rows …").

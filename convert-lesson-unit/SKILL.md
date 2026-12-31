@@ -15,13 +15,14 @@ The originals are never edited. The output goes into a new folder, `<unit code> 
 2. **Diagnostic comes first.** It is the first activity of every lesson, before the Warm-up. The Lesson Start is the cover page, not an activity.
 3. **One order for every unit:** Lesson Start, Diagnostic, Warm-up, one page per learning outcome (LO), Practice, Real-life, Summary, Exit ticket. Leave out only what the source really doesn't have.
 4. **Respect the subject.** Build only what the source supports. Never invent filler, a simulation or a real-life page just to match another subject.
-5. **Questions are interactive, never open-ended.** Use the kit's types: mcq, multi, tf, order, match, fill with chips, sort, numberline, and reflect for opinions. There are no free-text boxes.
-6. **No grading words.** Never write score, points, marks, graded, "not scored", "not marked" or exam. The platform helps; it doesn't grade.
-7. **Everything comes from the kit.** Every block uses its kit class (`lk-*`), copied from `assets/components.html`. Never hand-write CSS or JavaScript for something the kit already has.
-8. **Self-contained files.** The kit is inlined with `scripts/inline_kit.py`. There's no `srcdoc` and no `data:` fonts. A simulation goes in its own `_sim.html` file, loaded with `<iframe src>`. Images are JPEG, PNG, GIF, WebP or inline SVG.
-9. **Short, simple sentences.** Write for the grade. Rewrite for clarity, never change the meaning. Reading texts stay word for word.
-10. **One brief is the contract.** Write `_BRIEF.md` before building. Every file, LO name and decision lives there, and every builder follows it.
-11. **Check before you report.** Run `scripts/check_v2.py` and open every page at 760px and 375px.
+5. **LO pages teach; practice lives in the Practice CSV.** An LO page has 3–5 guided questions and **8 at most**, readings included. Independent practice, extra readings, "Be the writer" tasks and transfer checks become Practice CSV rows for that LO.
+6. **Questions are interactive, never open-ended.** Use the kit's types: mcq, multi, tf, order, match, fill with chips, sort, numberline, and reflect for opinions. There are no free-text boxes.
+7. **No grading words.** Never write score, points, marks, graded, "not scored", "not marked" or exam. The platform helps; it doesn't grade.
+8. **Everything comes from the kit.** Every block uses its kit class (`lk-*`), copied from `assets/components.html`. Never hand-write CSS or JavaScript for something the kit already has.
+9. **Self-contained files.** The kit is inlined with `scripts/inline_kit.py`. There's no `srcdoc` and no `data:` fonts. A simulation goes in its own `_sim.html` file, loaded with `<iframe src>`. Images are JPEG, PNG, GIF, WebP or inline SVG.
+10. **Short, simple sentences.** Write for the grade. Rewrite for clarity, never change the meaning. Reading texts stay word for word.
+11. **One brief is the contract.** Write `_BRIEF.md` before building. Every file, LO name and decision lives there, and every builder follows it.
+12. **Check before you report.** Run `scripts/check_v2.py` and open every page at 760px and 375px.
 
 ## What's in this skill
 
@@ -105,6 +106,7 @@ Give a short report: the files made, what was merged or dropped and why, and any
 
 | Situation | Do this |
 |---|---|
+| An LO's source has lots of practice (several readings, a writing task, a transfer check) | Keep 3–5 guided questions and, for English, one reading with 3–4 questions. Move the rest into the Practice CSV as rows for that LO |
 | Source has two practice sets | Keep the CSV that covers all LOs as "Practice" and drop the other set. Say which one in the brief |
 | Heavy question sets in the Inquiry or Warm-up | Turn the opening question into an `lk-wonder` prompt. Keep one quick tap check after the simulation (two at most). Move the rest to Practice or drop them |
 | Open-ended "Explain…" or "Write…" prompt | Turn it into mcq, order, sort, fill-with-chips or reflect (see `writing-and-questions.md`) |

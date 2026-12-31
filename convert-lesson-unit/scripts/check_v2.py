@@ -79,6 +79,14 @@ def check_html(r, p, kind):
         r.warn(f, 'no <meta name="lk-file">')
     if not re.search(r"<body[^>]*data-lk-subject=", html):
         r.warn(f, "no data-lk-subject on <body>")
+    nq = len(re.findall(r'class="lk-q"', html))
+    if re.search(r"_\d\d_LO\d+\.html$", f):
+        if nq > 12:
+            r.err(f, f"{nq} questions on an LO page (max 8): move the extra practice to the Practice CSV")
+        elif nq > 8:
+            r.warn(f, f"{nq} questions on an LO page (aim for 3-5, max 8): move the extra practice to the Practice CSV")
+    if "_03_Warm-up" in f and nq > 3:
+        r.warn(f, f"{nq} questions in the Warm-up (aim for 1, max 2-3)")
     parts = len(re.findall(r'<section class="lk-part', html))
     if parts and not 2 <= parts <= 5:
         r.warn(f, f"{parts} lk-part sections (aim for 2-5)")

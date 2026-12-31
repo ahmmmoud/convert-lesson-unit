@@ -11,6 +11,7 @@ It checks:
 - no `srcdoc`, `data:` fonts, local CSS/JS links or unsupported image formats
 - no banned words in the HTML
 - path chips that start with Diagnostic and have exactly one current step
+- question counts: LO pages above 8 questions get a warning, above 12 an error; a Warm-up above 3 gets a warning
 - iframes with a `title`, and images with `alt`
 
 Fix every **ERROR**. Read every **WARN**, and either fix it or explain it in the brief.
@@ -32,6 +33,7 @@ Open each page at **760px** and **375px** wide (Chrome or any modern browser; he
 - [ ] The LO names match the brief everywhere: titles, chips, Lesson Start, metadata.
 - [ ] The Lesson Start path lists Diagnostic first and matches the real files.
 - [ ] Reading texts and data are unchanged. The maths and science are accurate.
+- [ ] Every LO page has 8 questions or fewer. Extra practice was moved to the Practice CSV and listed in the brief.
 - [ ] No open-ended questions, and no banned words.
 - [ ] The CSVs are unchanged, or every change is listed in the brief.
 
