@@ -23,7 +23,7 @@ These four units were converted by hand. Copy their patterns. Their briefs are i
 - **This subject has no** simulation, scenario photo, worked-example stepper, number line, Real-life file, metadata or Practice html. None of them were invented.
 - **Files:** 00 Lesson Start · 02 Diagnostic · 03 Warm-up · 04–08 LO1–LO5 · 09 Practice · 10 Summary · 11 Exit ticket. There's no 01.
 - **Warm-up:** the inquiry question as `lk-wonder`, then the explore pairs as short `lk-reading` comparisons, with 1–2 quick checks.
-- **LO pages: don't copy the first build.** It kept all of the source's Conceptual Understanding practice on the LO pages: two or three readings, "Be the writer" and an independent transfer check, 18–27 questions per page. That is too heavy, and it reads as several practice tabs.
+- **LO pages:** the first build kept all of the source's Conceptual Understanding practice on the LO pages (two or three readings, "Be the writer", an independent transfer check: 18–27 questions per page). It was fixed: 78 questions moved into the Practice CSV, and each page now has 7–8.
 - **The right pattern:** rule cards and a reference `lk-table`, then common mistake and remember, then 3–5 guided questions, then **one** reading in `lk-split` with 3–4 questions. That's 8 questions at most. The other readings, "Be the writer" and the transfer check go to the Practice CSV as new rows for that LO.
 - **Inline items:** select or drag-word items became `fill` with chips. "Tick one box for each phrase" became `sort` or several `mcq`.
 
@@ -37,7 +37,7 @@ These four units were converted by hand. Copy their patterns. Their briefs are i
   - sort opinion words from objective ones
   - replace the opinion word (`fill` with chips)
 - **Images:** the source's base64 images are now embedded in the pages as `data:` URIs. (The first build saved them as `RI-G7-T2_img_<name>.jpg` files; that broke the one-file rule.)
-- **Same problem as L-G6-T6:** the first build has 19 and 27 questions on its two LO pages, and 4 in the Warm-up. Keep the guided part and one reading per page, and move the rest to the Practice CSV.
+- **Same fix as L-G6-T6:** the first build had 19 and 27 questions on its two LO pages. 30 questions moved into the Practice CSV, and each page now has 8. The reflect and "I can" checks stayed on the pages.
 
 ## Lessons learned
 - Decide the LO grouping from how the source teaches, not from the outcome count.
